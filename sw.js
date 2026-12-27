@@ -1,6 +1,6 @@
 // Rak Belanja v1.0.0 - membuat aplikasi bisa dibuka tanpa internet
 // HP hanya menerima pembaruan kalau VERSI atau UJI di sini berubah. File baru harus ditambahkan ke BERKAS.
-const VERSI = '1.0.0', UJI = 6, AWALAN = 'rak-belanja-', NAMA = AWALAN + VERSI + '-uji' + UJI;
+const VERSI = '1.0.0', UJI = 7, AWALAN = 'rak-belanja-', NAMA = AWALAN + VERSI + '-uji' + UJI;
 const BERKAS = [
   './', 'app.css', 'app.js', 'katalog.js', 'awal2d.js', 'simpan.js',
   'manifest.webmanifest', 'font/fredoka.woff2', 'merek/ikon-192.png', 'merek/logo-vrata-coklat.svg', 'ikon/alattulis.webp',
@@ -20,11 +20,16 @@ const BERKAS = [
 ];
 // File 3D tidak diunduh di awal. Disimpan hanya kalau pengguna memakai versi 3D.
 const BERAT = /\/(awal|bentuk)\.js$|\/three\/[^/]+\.js$/;
+// File 3D diambil langsung dari server ('reload'), supaya salinan lama di cache browser tidak ikut tersimpan
+async function ambil(c, q) {
+  if (!BERAT.test(new URL(q.url).pathname)) return fetch(q);
+  const r = await fetch(new Request(q.url, { cache: 'reload' })); if (r.ok) await c.put(q.url, r.clone()); return r;
+}
 self.addEventListener('install', e => e.waitUntil(caches.open(NAMA).then(c => c.addAll(BERKAS.map(u => new Request(u, { cache: 'reload' }))))));
 // Hanya cache milik aplikasi ini yang dihapus, karena alamatnya berbagi domain dengan aplikasi lain
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith(AWALAN) && n !== NAMA).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('message', e => { if (e.data === 'perbarui') self.skipWaiting(); });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.open(NAMA).then(async c => (await c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true })) || fetch(e.request).then(r => { if (r.ok && BERAT.test(new URL(e.request.url).pathname)) c.put(e.request, r.clone()); return r; })));
+  e.respondWith(caches.open(NAMA).then(async c => (await c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true })) || ambil(c, e.request)));
 });

@@ -3,7 +3,7 @@ import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_
 import { baca, tulis, hapus } from './simpan.js';
 
 // UJI naik setiap kiriman selama uji coba; samakan dengan sw.js
-const VERSI = '1.0.0', UJI = 6;
+const VERSI = '1.0.0', UJI = 7;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -293,7 +293,7 @@ function saran() {
 // Otomatis selalu memakai 2D sampai pengguna menerima tawaran 3D. File 3D baru diunduh saat dipakai,
 // dan kalau gagal dimuat, versi 2D yang tampil.
 async function panggung(jenis, judul, isi, mem, opsi) {
-  $('ah').textContent = judul; $('as').textContent = isi; $('awal').style.background = jenis === 'rak' ? '#ffc8a2' : '#b9e0ff'; $('awal').classList.remove('pergi'); $('awal').hidden = false;
+  $('ah').textContent = judul; $('as').textContent = isi; $('awal').style.background = jenis === 'rak' ? '#ffc8a2' : '#b9e0ff'; $('awal').classList.remove('pergi'); $('awal').hidden = false; document.querySelector('meta[name=theme-color]').content = jenis === 'rak' ? '#ffc8a2' : '#b9e0ff';
   if (s.mutu === '3d') {
     try {
       const m = await Promise.race([import('./awal.js'), tunggu(8000)]); await Promise.race([document.fonts.ready, tunggu(500)]);
@@ -303,7 +303,7 @@ async function panggung(jenis, judul, isi, mem, opsi) {
   const m = await import('./awal2d.js'); await Promise.race([document.fonts.ready, tunggu(500)]);
   return m.putar($('awal'), jenis, mem, opsi);
 }
-async function turun(k) { $('awal').classList.add('pergi'); await tunggu(tenang() ? 0 : 300); k?.tutup(); $('awal').hidden = true; $('al').hidden = $('ag').hidden = true; }
+async function turun(k) { $('awal').classList.add('pergi'); document.querySelector('meta[name=theme-color]').content = document.body.style.getPropertyValue('--wall') || '#ffe08a'; await tunggu(tenang() ? 0 : 300); k?.tutup(); $('awal').hidden = true; $('al').hidden = $('ag').hidden = true; }
 async function pembuka(jenis, { singkat = false, paksa = false } = {}) {
   if (!$('awal').hidden || (!paksa && (s.awal === 'mati' || tenang()))) return;
   const baru = !s.items; let k, lanjut; const habis = new Promise(ok => { lanjut = ok; });
