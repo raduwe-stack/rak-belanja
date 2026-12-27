@@ -54,7 +54,8 @@ const PENUTUP={
  peci(q){add(q,cy(.41,.46,.32),'#1d1a22',[0,.4,-.03],[-.06,0,0])},
  topi(q){const c='#e5432d';add(q,new T.SphereGeometry(.54,40,20,0,Math.PI*2,0,1.38),c,[0,.09,-.03],[-.16,0,0]);add(q,cy(.36,.36,.05),gelap(c,.8),[0,.235,.45],[.12,0,0],[1.05,1,.85]);bola(q,.05,'#ffffff',[0,.62,-.11],[1,1,1],[0,0,0],14)},
  bergo(q,c){kepalaKerudung(q,c);juntai(q,c,[[.36,-.3],[.45,-.42],[.55,-.68],[.57,-.82],[.54,-.86],[0,-.7]])},
- segiempat(q,c){kepalaKerudung(q,c);juntai(q,c,[[.36,-.3],[.46,-.42],[.54,-.58],[.52,-.64],[0,-.55]]);const s=new T.Shape([[-.44,0],[.44,0],[0,-.62]].map(a=>new T.Vector2(...a)));add(q,new T.ExtrudeGeometry(s,{depth:.04,bevelSize:.03,bevelThickness:.03,bevelSegments:3}),gelap(c,.9),[0,-.42,.4],[-.1,0,0]);for(const x of[-1,1])add(q,rb(.02,.42,.02,.008),gelap(c,.68),[x*.12,-.6,.475],[-.1,0,x*-.42]);bola(q,.055,emas(),[0,-.47,.5],[1,1,.6],[0,0,0],16)},
+ segiempat(q,c){kepalaKerudung(q,c);const k=warp(lat([[.36,-.3],[.42,-.38],[.48,-.47],[.53,-.56],[.56,-.65],[.57,-.72],[.55,-.755],[.5,-.76],[.44,-.7],[0,-.58]]),v=>{const r=Math.hypot(v.x,v.z)||1,d=Math.max(0,v.z/r),s=T.MathUtils.smoothstep(-v.y,.4,.74);v.y-=.36*s*d**2.6;v.z-=.05*s*d**3});add(q,k,c,[0,-.02,0],[0,0,0],[1,1,.88]);
+  for(const[x,y,z,h,r]of[[.13,-.66,.475,.24,-.62],[-.24,-.66,.43,.16,.5]])add(q,new T.CapsuleGeometry(.016,h,4,10),gelap(c,.9),[x,y,z],[-.12,0,r]);bola(q,.05,emas(),[.2,-.56,.48],[1,1,.6],[0,0,0],16)},
  pashmina(q,c){kepalaKerudung(q,c);juntai(q,c,[[.36,-.3],[.44,-.42],[.5,-.56],[.48,-.62],[0,-.5]]);const d=gelap(c,.86);add(q,new T.TorusGeometry(.4,.1,14,44),d,[0,-.44,.02],[Math.PI/2+.22,.12,0],[1,.92,1]);add(q,rb(.27,.78,.09,.04),d,[.23,-.84,.42],[-.08,0,.1]);for(let i=0;i<4;i++)add(q,rb(.035,.1,.04,.012),c,[.18+i*.066,-1.25+i*.006,.45],[0,0,.1])},
  syari(q,c){kepalaKerudung(q,c);juntai(q,c,[[.36,-.3],[.5,-.44],[.62,-.72],[.71,-1.0],[.72,-1.06],[.68,-1.09],[0,-.95]])}
 };

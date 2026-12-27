@@ -41,7 +41,8 @@ const cincin = (c, w) => `<path fill-rule="evenodd" d="M0,-58A56,58 0 0 1 0,58A5
 // Kerudung: [bagian di atas baju, bagian kepala]
 const HIJAB = {
   bergo: (c, f, w) => [juntai(56, 86, c), cincin(c, w)],
-  segiempat: (c, f, w) => [juntai(54, 64, c) + jl('M-46,42Q0,52 46,42L4,106Q0,110 -4,106Z', f(gelap(w, .1))) + gr('M-24,52L-3,94M24,52L3,94', gelap(w, .3), 2) + bl(0, 52, 5.5, f('#f0b93a')), cincin(c, w)],
+  // satu lembar kain: ujung depannya menyatu dan membulat di dada, lipatan disemat bros
+  segiempat: (c, f, w) => [jl('M-42,26C-50,40 -57,52 -58,64C-46,72 -28,84 -12,101Q0,112 12,101C28,84 46,72 58,64C57,52 50,40 42,26Z', c) + jl('M34,34C28,56 4,76 -13,100Q-5,107 2,106.5C14,84 40,62 44,32Z', gelap(w, .12), 'opacity=".45"') + gr('M33,38C26,58 4,78 -11,98M-34,46C-30,58 -24,68 -17,76M-46,48C-45,56 -42,62 -38,68', gelap(w, .2), 1.8) + bl(17, 60, 5, f('#f0b93a')) + bl(15.5, 58.5, 1.5, '#fff'), cincin(c, w)],
   pashmina: (c, f, w) => [juntai(50, 62, c) + `<g transform="rotate(-5 24 90)"><rect x="10" y="46" width="28" height="78" rx="5" fill="${f(gelap(w, .1))}"/><path d="M15,126v8M21,126v8M27,126v8M33,126v8" stroke="${w}" stroke-width="3.5" stroke-linecap="round"/></g>` + el(0, 47, 45, 14, f(gelap(w, .1))) + gr('M-36,44Q0,58 38,42', gelap(w, .28), 2), cincin(c, w)],
   syari: (c, f, w) => [juntai(72, 110, c) + gr('M-26,60Q-34,86 -38,104M26,60Q34,86 38,104', gelap(w, .22), 2), cincin(c, w)]
 };

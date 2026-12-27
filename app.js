@@ -3,7 +3,7 @@ import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_
 import { baca, tulis, hapus } from './simpan.js';
 
 // UJI naik setiap kiriman selama uji coba; samakan dengan sw.js
-const VERSI = '1.0.0', UJI = 5;
+const VERSI = '1.0.0', UJI = 6;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
