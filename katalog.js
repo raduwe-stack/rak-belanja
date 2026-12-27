@@ -77,3 +77,5 @@ export const WARNA = ['#ffd6f0', '#c9f0ff', '#e6f2a8', '#ffd9b8', '#d9d4ff', '#c
 export const SATUAN = ['pcs', 'bungkus', 'botol', 'pak', 'dus', 'butir', 'ikat', 'liter', 'ml', 'kg', 'gram'];
 // satuan bawaan barang katalog, selain ini memakai pcs
 export const UKURAN = { beras: 'kg', gula: 'kg', telur: 'kg', bawang: 'kg', minyak: 'liter' };
+// banyaknya pilihan gaya rambut, warna kulit, dan warna baju tokoh 3D
+export const GAYA = [3, 4, 7];
