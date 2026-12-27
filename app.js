@@ -1,9 +1,9 @@
 // Rak Belanja v1.0.0 - layar dan alur aplikasi
-import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, GAYA } from './katalog.js';
+import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_RAMBUT, WARNA_KERUDUNG, KULIT, BAJU, BAJU_ASLI, kerudung, bisaJenis, pilihan, rapikan, gayaAwal } from './katalog.js';
 import { baca, tulis, hapus } from './simpan.js';
 
 // UJI naik setiap kiriman selama uji coba; samakan dengan sw.js
-const VERSI = '1.0.0', UJI = 3;
+const VERSI = '1.0.0', UJI = 4;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -19,7 +19,7 @@ const hari = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()
 const tgl = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
 
 /* ---------- data ---------- */
-const fresh = () => ({ v: 1, rev: 0, step: 'wel', room: 'dapur', mem: [{ id: 'm1', r: 'I', n: '', g: [0, 0, 0] }], items: null, kat: [], budget: 0, seq: 1, hist: [], cadang: '', calm: false, awal: 'keluarga', buka: '' });
+const fresh = () => ({ v: 1, rev: 0, step: 'wel', room: 'dapur', mem: [{ id: 'm1', r: 'I', n: '', t: gayaAwal('I') }], items: null, kat: [], budget: 0, seq: 1, hist: [], cadang: '', calm: false, awal: 'keluarga', buka: '' });
 let s = fresh();
 
 // Memeriksa data dari memori HP atau file cadangan. Yang tidak dikenali dibuang.
@@ -27,7 +27,7 @@ function bersih(o) {
   if (!o || typeof o !== 'object' || !Array.isArray(o.mem)) return null;
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', nil = v => Number.isFinite(v) && v >= 0 ? Math.min(v, 999999999) : 0, ang = (v, d = 0) => Number.isFinite(v) && v >= 0 ? Math.min(Math.round(v), 999999999) : d;
   const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
-  const mem = o.mem.filter(m => m && ROLES[m.r] && /^m\d{1,6}$/.test(m.id)).slice(0, 8).map(m => ({ id: m.id, r: m.r, n: str(m.n, 20), g: GAYA.map((x, i) => Number.isInteger(m.g?.[i]) && m.g[i] >= 0 && m.g[i] < x ? m.g[i] : 0) }));
+  const mem = o.mem.filter(m => m && ROLES[m.r] && /^m\d{1,6}$/.test(m.id)).slice(0, 8).map(m => ({ id: m.id, r: m.r, n: str(m.n, 20), t: m.t ? rapikan(m.r, m.t) : gayaAwal(m.r, Array.isArray(m.g) ? m.g : []) }));
   const kat = (Array.isArray(o.kat) ? o.kat : []).filter(k => k && /^k\d{1,6}$/.test(k.id) && str(k.n, 24).trim()).slice(0, 12).map(k => ({ id: k.id, n: str(k.n, 24), c: WARNA.includes(k.c) ? k.c : WARNA[0] }));
   const adaR = v => typeof v === 'string' && (Object.hasOwn(ROOMS, v) || kat.some(k => k.id === v));
   const seen = new Set();
@@ -271,7 +271,7 @@ $('kx').onclick = async () => {
 };
 
 /* ---------- tampilan awal 3D ---------- */
-const CONTOH = [['I', 0, 0], ['S', 0, 1], ['A', 0, 0], ['B', 0, 0]].map(([r, a, b], i) => ({ id: 'c' + i, r, g: [a, b, 0] }));
+const CONTOH = [['I', 0, 0], ['S', 0, 1], ['A', 0, 0], ['B', 0, 0]].map(([r, a, b], i) => ({ id: 'c' + i, r, t: gayaAwal(r, [a, b]) }));
 const tenang = () => s.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tunggu = ms => new Promise(ok => setTimeout(ok, ms));
 function sapa() {
@@ -299,12 +299,36 @@ async function pembuka(jenis, { singkat = false, paksa = false } = {}) {
 }
 async function aturGaya() {
   if (!s.mem.length || !$('awal').hidden) return;
-  let k, id = s.mem[0].id; const beres = new Promise(ok => { $('gs').onclick = ok; });
-  $('ag').hidden = false; const nama = () => { $('gn').textContent = who(id).n; }; nama();
-  const ganti = i => { const m = s.mem.find(x => x.id === id); m.g[i] = (m.g[i] + 1) % GAYA[i]; k?.gaya(id, m.g); save(); };
-  $('g0').onclick = () => ganti(0); $('g1').onclick = () => ganti(1); $('g2').onclick = () => ganti(2);
-  $('awal').onclick = e => { if (e.target.closest('#ag') || !k) return; const x = k.tokoh(e.clientX, e.clientY); if (x) { id = x; nama(); } };
-  try { k = await panggung('keluarga', 'Gaya keluarga', 'Ketuk tokohnya, lalu ganti gayanya.', s.mem, { mulai: 'akhir', bawah: 190 }); await beres; }
+  let k, m = s.mem[0], jenis = 'r'; const beres = new Promise(ok => { $('gs').onclick = ok; });
+  const tab = () => [bisaJenis(m.r) && ['j', 'Jenis'], !kerudung(m.t.p) && ['r', 'Rambut'], !kerudung(m.t.p) && m.r !== 'B' && ['w', 'Warna rambut'], m.r !== 'B' && ['p', 'Penutup kepala'], kerudung(m.t.p) && ['k', 'Warna kerudung'], m.r !== 'B' && ['a', 'Aksesori'], ['s', 'Kulit'], ['b', 'Baju']].filter(Boolean);
+  const nilai = () => {
+    const o = pilihan(m.r, m.t.j), urut = l => l.map((_, i) => i);
+    return { j: ['L', 'P'], r: o.r, p: o.p, a: o.a.filter(a => a !== 'anting' || !kerudung(m.t.p)), w: urut(WARNA_RAMBUT).filter(i => i < 3 || 'ISO'.includes(m.r)), k: urut(WARNA_KERUDUNG), s: urut(KULIT), b: urut(BAJU) }[jenis];
+  };
+  const warna = v => ({ w: WARNA_RAMBUT, k: WARNA_KERUDUNG, s: KULIT, b: [BAJU_ASLI[m.r], ...BAJU.slice(1)] })[jenis]?.[v];
+  // gambar ulang seluruh deretan hanya saat tokoh, tab, atau jenisnya berganti
+  function panel(baru) {
+    const t = tab(); if (!t.some(x => x[0] === jenis)) { jenis = t.find(x => x[0] === 'p')?.[0] || t[0][0]; baru = true; }
+    const pil = m.t[jenis]; $('gn').textContent = who(m.id).n + (NAMA_GAYA[pil] ? ' · ' + NAMA_GAYA[pil] : '');
+    $('gt').innerHTML = t.map(([id, n]) => `<button data-t="${id}" aria-pressed="${id === jenis}">${n}</button>`).join('');
+    if (baru) {
+      const v = nilai(); $('go').replaceChildren(...v.map((x, i) => {
+        const b = document.createElement('button'), c = warna(x); b.dataset.i = i; b.setAttribute('role', 'radio');
+        if (c) { b.style.background = c; b.setAttribute('aria-label', `Warna ${i + 1}`); b.className = 'cw'; } else if (jenis === 'j') b.textContent = NAMA_GAYA[x]; else b.setAttribute('aria-label', NAMA_GAYA[x]); return b;
+      }));
+      if (['r', 'p', 'a'].includes(jenis) && k) k.contoh(m.id, v.map(x => rapikan(m.r, { ...m.t, ...(jenis === 'r' ? { p: 'tanpa' } : {}), [jenis]: x })), jenis === 'p' && m.t.j === 'P').forEach((c, i) => $('go').children[i]?.append(c));
+      $('go').scrollLeft = 0;
+    }
+    [...$('go').children].forEach((b, i) => b.setAttribute('aria-checked', nilai()[i] === pil)); $('gt').querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  $('gt').onclick = e => { const b = e.target.closest('button'); if (b) { jenis = b.dataset.t; panel(true); } };
+  $('go').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const v = nilai()[b.dataset.i];
+    m.t = rapikan(m.r, { ...m.t, ...(jenis === 'r' ? { p: 'tanpa' } : {}), [jenis]: v }); k?.gaya(m.id, m.t); save(); panel(false);
+  };
+  $('awal').onclick = e => { if (e.target.closest('#ag') || !k) return; const x = s.mem.find(a => a.id === k.tokoh(e.clientX, e.clientY)); if (x && x !== m) { m = x; panel(true); } };
+  $('ag').hidden = false; panel(true);
+  try { k = await panggung('keluarga', 'Gaya keluarga', 'Ketuk tokohnya, lalu pilih gayanya.', s.mem, { mulai: 'akhir', bawah: () => $('ag').offsetHeight + 8 }); panel(true); await beres; }
   catch { bar('HP ini belum mendukung tampilan 3D.'); }
   $('awal').onclick = null; await turun(k);
 }
@@ -314,7 +338,7 @@ const ke = v => { if (v !== s.step) { s.step = v; history.pushState({ step: v },
 const A = {
   step: v => ke(v),
   room: v => { s.room = v; },
-  addm: v => { if (s.mem.length < 8) s.mem.push({ id: 'm' + (++s.seq), r: v, n: '', g: [s.mem.filter(m => m.r === v).length % 3, v === 'S' ? 1 : 0, 0] }); else bar('Paling banyak 8 anggota.'); },
+  addm: v => { if (s.mem.length < 8) s.mem.push({ id: 'm' + (++s.seq), r: v, n: '', t: gayaAwal(v, [s.mem.filter(m => m.r === v).length % 3, v === 'S' ? 1 : 0]) }); else bar('Paling banyak 8 anggota.'); },
   delm: v => { s.mem = s.mem.filter(m => m.id !== v); },
   fill: () => { fill(); if (s.room === 'anak' && !live().some(i => i.rm === 'anak')) s.room = 'dapur'; ke('cek'); navigator.storage?.persist?.(); },
   need: v => { const i = brg(v); i.need = !i.need; i.later = false; i.done = 0; spin = v; },

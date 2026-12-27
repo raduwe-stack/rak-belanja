@@ -2,7 +2,7 @@
 import * as T from './three/three.module.min.js';import{RoundedBoxGeometry as RB}from'./three/RoundedBoxGeometry.js';
 const m=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.42,clearcoat:.5,clearcoatRoughness:.3,side:T.DoubleSide,...o});
 const G=()=>new T.Group,add=(g,geo,c,p=[0,0,0],r=[0,0,0],s=[1,1,1])=>{const x=new T.Mesh(geo,c.isMaterial?c:m(c));x.position.set(...p);x.rotation.set(...r);x.scale.set(...s);x.castShadow=x.receiveShadow=true;g.add(x);return x};
-const rb=(w,h,d,r)=>new RB(w,h,d,6,r),cy=(a,b,h)=>new T.CylinderGeometry(a,b,h,48),lat=(p,q)=>new T.LatheGeometry(q?new T.SplineCurve(p.map(a=>new T.Vector2(...a))).getPoints(60).map(v=>(v.x=Math.max(0,v.x),v)):p.map(a=>new T.Vector2(...a)),64);
+const rb=(w,h,d,r)=>new RB(w,h,d,r<.06?2:5,r),cy=(a,b,h)=>new T.CylinderGeometry(a,b,h,48),lat=(p,q)=>new T.LatheGeometry(q?new T.SplineCurve(p.map(a=>new T.Vector2(...a))).getPoints(60).map(v=>(v.x=Math.max(0,v.x),v)):p.map(a=>new T.Vector2(...a)),64);
 const warp=(geo,f)=>{const p=geo.attributes.position,v=new T.Vector3;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);f(v);p.setXYZ(i,v.x,v.y,v.z)}geo.computeVertexNormals();return geo};
 const arc=(r,h,a=1.9)=>new T.CylinderGeometry(r,r,h,40,1,true,-a/2,a);
 const lbl=(g,w,h,z,c,y=0)=>{add(g,rb(w,h,.05,.025),c,[0,y,z]);add(g,rb(w,h,.05,.025),c,[0,y,-z])};
