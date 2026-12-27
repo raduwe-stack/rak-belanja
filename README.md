@@ -29,7 +29,7 @@ Format `X.Y.Z`:
 - **Y** naik untuk perbaikan di tanggal baru
 - **Z** naik untuk perbaikan kecil di tanggal yang sama
 
-Selama uji coba di branch `uji`, versinya tetap `1.0.0`. Penghitungan versi dimulai setelah GitHub Pages dipindahkan ke `main`. Selama itu, angka `UJI` di `app.js` dan `sw.js` naik di setiap kiriman, karena tanpa perubahan itu HP tidak menerima pembaruan.
+Versi resmi ada di branch `main` dan dimulai dari `1.0.0` (27 Desember 2026), dengan `UJI = 0`. Saat uji coba, `UJI` di `app.js` dan `sw.js` diisi 1, 2, dan seterusnya. Setiap rilis harus menaikkan `VERSI`, karena tanpa perubahan itu HP tidak menerima pembaruan.
 
 ## Merilis perubahan
 

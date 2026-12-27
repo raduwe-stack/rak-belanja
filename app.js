@@ -2,8 +2,8 @@
 import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_RAMBUT, WARNA_KERUDUNG, KULIT, BAJU, BAJU_ASLI, kerudung, bisaJenis, pilihan, rapikan, gayaAwal } from './katalog.js';
 import { baca, tulis, hapus } from './simpan.js';
 
-// UJI naik setiap kiriman selama uji coba; samakan dengan sw.js
-const VERSI = '1.0.0', UJI = 7;
+// UJI 0 = versi resmi; di atas 0 = kiriman uji coba. Samakan dengan sw.js
+const VERSI = '1.0.0', UJI = 0;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -154,7 +154,7 @@ ${buy().length ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(m
 <div class="card"><h2>Tampilan awal</h2><label>Saat aplikasi dibuka<select id="aw">${[['keluarga', 'Keluarga'], ['rak', 'Rak terisi'], ['mati', 'Tanpa animasi']].map(([k, t]) => `<option value="${k}" ${s.awal === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label style="display:block;margin-top:12px">Kualitas animasi<select id="mu">${[['auto', 'Otomatis'], ['2d', '2D, ringan untuk semua HP'], ['3d', '3D, untuk HP yang kuat']].map(([k, t]) => `<option value="${k}" ${s.mutu === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${s.awal === 'mati' ? '' : '<button data-a="lihat">Lihat animasinya</button>'}<button data-a="gaya">Atur gaya keluarga</button></div>
 <div class="card"><label class="sw"><span>Kurangi efek dan animasi</span><input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>${x ? `<button data-a="balik">Munculkan lagi ${x} barang yang dihapus</button>` : ''}</div>
 <div class="card"><h2>Privasi</h2><p>Aplikasi ini tidak mengirim data ke mana pun. Tidak ada login, iklan, atau pelacak.</p><button class="del" data-a="kosongkan">Hapus semua data</button></div>
-<div class="vr"><img src="merek/logo-vrata-coklat.svg" alt="VRATA">Rak Belanja versi ${VERSI} (uji ${UJI})<br>Dibuat oleh VRATA</div></div>`;
+<div class="vr"><img src="merek/logo-vrata-coklat.svg" alt="VRATA">Rak Belanja versi ${VERSI}${UJI ? ` (uji ${UJI})` : ''}<br>Dibuat oleh VRATA</div></div>`;
   }
 };
 const WALL = { atur: '#b9e0ff', toko: '#ffc8a2', harga: '#bfeedd', lain: '#dccfff' };
