@@ -1,4 +1,4 @@
-// Rak Belanja v0.1 - katalog umum tanpa merek
+// Rak Belanja v1.0.0 - katalog umum tanpa merek
 // id, nama, ruangan, untuk (K keluarga, I ibu, S suami, B bayi, L balita, A anak sekolah), wajib (1) atau bisa ditunda (0), kata kunci tambahan
 export const CAT = [
   ["beras", "Beras", "dapur", "K", 1, ""],
@@ -72,3 +72,8 @@ export const ROOMS = {
 };
 export const ROLES = { I: 'Ibu', S: 'Suami', B: 'Bayi', L: 'Balita', A: 'Anak sekolah', O: 'Anggota lain' };
 export const COL = ['#d63a80', '#2467c9', '#e08a00', '#178a5c', '#7a48d8', '#a34a1e', '#0c8c94', '#5c6470'];
+// warna pilihan untuk kategori buatan pengguna
+export const WARNA = ['#ffd6f0', '#c9f0ff', '#e6f2a8', '#ffd9b8', '#d9d4ff', '#c4f0c8', '#ffe08a', '#e3dcd5'];
+export const SATUAN = ['pcs', 'bungkus', 'botol', 'pak', 'dus', 'butir', 'ikat', 'liter', 'ml', 'kg', 'gram'];
+// satuan bawaan barang katalog, selain ini memakai pcs
+export const UKURAN = { beras: 'kg', gula: 'kg', telur: 'kg', bawang: 'kg', minyak: 'liter' };

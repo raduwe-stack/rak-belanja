@@ -19,8 +19,18 @@ Semua data disimpan di memori HP pengguna (IndexedDB) dan tidak dikirim ke mana 
 | `sw.js` | Mode tanpa internet |
 | `ikon/`, `merek/`, `font/` | Ikon 3D, logo, dan huruf Fredoka (lisensi OFL) |
 
+## Nomor versi
+
+Format `X.Y.Z`:
+
+- **X** naik untuk perbaikan besar
+- **Y** naik untuk perbaikan di tanggal baru
+- **Z** naik untuk perbaikan kecil di tanggal yang sama
+
+Selama uji coba di branch `uji`, versinya tetap `1.0.0`. Penghitungan versi dimulai setelah GitHub Pages dipindahkan ke `main`. Selama itu, angka `UJI` di `app.js` dan `sw.js` naik di setiap kiriman, karena tanpa perubahan itu HP tidak menerima pembaruan.
+
 ## Merilis perubahan
 
 1. Kerjakan dan uji di branch `uji`, lalu gabungkan ke `main` setelah disetujui.
-2. Naikkan nomor versi di `app.js`, `sw.js`, dan baris pertama file yang berubah. Tanpa versi baru di `sw.js`, HP pengguna tidak menerima pembaruan.
+2. Ubah `VERSI` atau `UJI` di `app.js` dan `sw.js` dengan nilai yang sama, serta versi di baris pertama setiap file.
 3. File baru harus ditambahkan ke daftar `BERKAS` di `sw.js`.

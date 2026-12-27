@@ -1,6 +1,6 @@
-// Rak Belanja v0.1 - membuat aplikasi bisa dibuka tanpa internet
-// Setiap rilis: naikkan VERSI di sini, dan tambahkan file baru ke BERKAS.
-const VERSI = '0.1', AWALAN = 'rak-belanja-', NAMA = AWALAN + VERSI;
+// Rak Belanja v1.0.0 - membuat aplikasi bisa dibuka tanpa internet
+// HP hanya menerima pembaruan kalau VERSI atau UJI di sini berubah. File baru harus ditambahkan ke BERKAS.
+const VERSI = '1.0.0', UJI = 2, AWALAN = 'rak-belanja-', NAMA = AWALAN + VERSI + '-uji' + UJI;
 const BERKAS = [
   './', 'app.css', 'app.js', 'katalog.js', 'simpan.js',
   'manifest.webmanifest', 'font/fredoka.woff2', 'merek/ikon-192.png', 'merek/logo-vrata-coklat.svg', 'ikon/alattulis.webp',

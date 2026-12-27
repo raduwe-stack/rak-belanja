@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Rak Belanja v0.1 -->
+<!-- Rak Belanja v1.0.0 -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -21,9 +21,15 @@
 <label>Nama barang<input id="dn" maxlength="40" required autocomplete="off"></label>
 <div id="ikl">Ikon</div><div id="ik" role="radiogroup" aria-labelledby="ikl"></div>
 <label>Untuk siapa<select id="dw"></select></label>
-<div class="two"><label>Harga satuan (Rp)<input id="dp" inputmode="numeric" maxlength="11" placeholder="Boleh kosong" autocomplete="off"></label><label>Jumlah<input id="dq" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+<div class="two"><label>Jumlah<input id="dq" inputmode="decimal" maxlength="7" autocomplete="off"></label><label>Satuan<select id="du"></select></label></div>
+<label>Total harga (Rp)<input id="dp" inputmode="numeric" maxlength="11" placeholder="Boleh kosong" autocomplete="off"></label><p id="ds"></p>
+<label>Kategori<select id="dk"></select></label>
 <label>Prioritas<select id="dr"><option value="1">Wajib</option><option value="0">Bisa ditunda</option></select></label>
 <div class="bt"><button type="button" id="dx">Hapus</button><button type="button" id="dc">Batal</button><button class="go">Simpan</button></div></form></dialog>
+<dialog id="kd"><form id="kf"><h2 id="kt"></h2>
+<label>Nama kategori<input id="kn" maxlength="24" required autocomplete="off" placeholder="misalnya Hewan peliharaan"></label>
+<div id="kwl" class="lbl">Warna</div><div id="kw" role="radiogroup" aria-labelledby="kwl"></div>
+<div class="bt"><button type="button" id="kx">Hapus</button><button type="button" id="kc">Batal</button><button class="go">Simpan</button></div></form></dialog>
 <dialog id="tq"><h2 id="th"></h2><p id="tp"></p><div class="bt"><button id="tn"></button><button id="ty" class="go"></button></div></dialog>
 <input id="berkas" type="file" accept=".json,.txt,application/json,text/plain" hidden>
 <script type="module" src="app.js"></script>
