@@ -1,0 +1,19 @@
+{
+  "id": "/rak-belanja/",
+  "name": "Rak Belanja",
+  "short_name": "Rak Belanja",
+  "description": "Daftar belanja bulanan keluarga: cek rak, atur anggaran, belanja.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffe08a",
+  "theme_color": "#ffe08a",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "merek/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "merek/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "merek/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

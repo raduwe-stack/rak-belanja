@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Rak Belanja v0.1 -->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rak Belanja</title>
+<meta name="description" content="Daftar belanja bulanan keluarga: cek rak di rumah, atur anggaran, lalu belanja. Gratis, tanpa login, data hanya di HP.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#ffe08a">
+<meta name="apple-mobile-web-app-title" content="Rak Belanja">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="merek/ikon-192.png">
+<link rel="apple-touch-icon" href="merek/ikon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"><noscript>Aplikasi ini memerlukan JavaScript.</noscript></div>
+<div id="bar" role="status" hidden><span></span><button id="bb"></button></div>
+<dialog id="dg"><form id="fm"><h2 id="dt"></h2>
+<label>Nama barang<input id="dn" maxlength="40" required autocomplete="off"></label>
+<div id="ikl">Ikon</div><div id="ik" role="radiogroup" aria-labelledby="ikl"></div>
+<label>Untuk siapa<select id="dw"></select></label>
+<div class="two"><label>Harga satuan (Rp)<input id="dp" inputmode="numeric" maxlength="11" placeholder="Boleh kosong" autocomplete="off"></label><label>Jumlah<input id="dq" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+<label>Prioritas<select id="dr"><option value="1">Wajib</option><option value="0">Bisa ditunda</option></select></label>
+<div class="bt"><button type="button" id="dx">Hapus</button><button type="button" id="dc">Batal</button><button class="go">Simpan</button></div></form></dialog>
+<dialog id="tq"><h2 id="th"></h2><p id="tp"></p><div class="bt"><button id="tn"></button><button id="ty" class="go"></button></div></dialog>
+<input id="berkas" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
