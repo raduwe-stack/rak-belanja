@@ -82,10 +82,10 @@ export const UKURAN = { beras: 'kg', gula: 'kg', telur: 'kg', bawang: 'kg', miny
    Gaya satu anggota: j jenis (L/P), r rambut, w warna rambut, p penutup kepala, k warna kerudung, a aksesori, s kulit, b baju (0 = bawaan). */
 export const NAMA_GAYA = {
   L: 'Laki-laki', P: 'Perempuan',
-  samping: 'Sisir samping', belakang: 'Sisir belakang', jambul: 'Berjambul', cepak: 'Cepak', ikal: 'Ikal', poni: 'Poni depan', jambulanak: 'Berjambul',
+  samping: 'Sisir samping', belakang: 'Sisir belakang', jambul: 'Berjambul', cepak: 'Cepak', ikal: 'Ikal', poni: 'Poni depan', jambulsamping: 'Jambul menyamping', jambulanak: 'Jambul lancip', belahtengah: 'Belah tengah',
   terurai: 'Panjang terurai', sanggul: 'Sanggul atas', bob: 'Bob', kuncirbahu: 'Kuncir di bahu', kuncirdua: 'Kuncir dua', kuncirkuda: 'Kuncir kuda', bando: 'Bando', sejumput: 'Sejumput', pita: 'Pita',
   tanpa: 'Tanpa', peci: 'Peci', topi: 'Topi', bergo: 'Bergo', segiempat: 'Segi empat', pashmina: 'Pashmina', syari: "Syar'i",
-  kacamata: 'Kacamata', kumis: 'Kumis', janggut: 'Janggut', anting: 'Anting'
+  kacamata: 'Kacamata', kumis: 'Kumis', tipis: 'Jenggot tipis', dagu: 'Jenggot dagu', rahang: 'Garis rahang', anting: 'Anting'
 };
 export const WARNA_RAMBUT = ['#22130d', '#3a1c12', '#6b3a1e', '#c9c6c2'], WARNA_KERUDUNG = ['#8a5cf0', '#f58ab5', '#ead9bd', '#23397a', '#2f8f6b', '#2b2630'];
 export const KULIT = ['#f2c39b', '#d99a6c', '#a86b43', '#fbdcc0'], BAJU = ['', '#d63a80', '#2467c9', '#2f9e62', '#e5432d', '#7a48d8', '#ffffff'];
@@ -93,23 +93,24 @@ export const BAJU_ASLI = { I: '#d63a80', S: '#2467c9', O: '#7a48d8', A: '#ffb81c
 export const kerudung = p => ['bergo', 'segiempat', 'pashmina', 'syari'].includes(p);
 const DEWASA = {
   P: { r: ['terurai', 'sanggul', 'bob', 'kuncirbahu'], p: ['tanpa', 'bergo', 'segiempat', 'pashmina', 'syari'], a: ['tanpa', 'kacamata', 'anting'] },
-  L: { r: ['samping', 'belakang', 'jambul', 'cepak', 'ikal'], p: ['tanpa', 'peci', 'topi'], a: ['tanpa', 'kacamata', 'kumis', 'janggut'] }
+  L: { r: ['samping', 'belakang', 'jambul', 'cepak', 'ikal'], p: ['tanpa', 'peci', 'topi'], a: ['tanpa', 'kacamata', 'kumis', 'tipis', 'dagu', 'rahang'] }
 }, ANAK = {
   P: { r: ['kuncirdua', 'kuncirkuda', 'bob', 'bando'], p: ['tanpa', 'bergo', 'topi'], a: ['tanpa', 'kacamata'] },
-  L: { r: ['poni', 'jambulanak', 'samping'], p: ['tanpa', 'topi', 'peci'], a: ['tanpa', 'kacamata'] }
+  L: { r: ['poni', 'jambulsamping', 'jambulanak', 'belahtengah'], p: ['tanpa', 'topi', 'peci'], a: ['tanpa', 'kacamata'] }
 }, BAYI = { r: ['sejumput', 'pita'], p: ['tanpa'], a: ['tanpa'] };
 export const bisaJenis = r => r === 'A' || r === 'L' || r === 'O';
 // Pilihan yang tersedia untuk peran dan jenis tertentu
 export const pilihan = (r, j) => r === 'B' ? BAYI : (r === 'A' || r === 'L' ? ANAK : DEWASA)[r === 'I' ? 'P' : r === 'S' ? 'L' : j === 'L' ? 'L' : 'P'];
 // Memastikan semua isian gaya sah untuk perannya
 export function rapikan(r, t) {
-  t = t && typeof t === 'object' ? t : {};
+  t = t && typeof t === 'object' ? { ...t } : {};
+  if (t.a === 'janggut') t.a = 'tipis'; if (t.r === 'samping' && (r === 'A' || r === 'L')) t.r = 'jambulsamping'; // nama lama
   const j = r === 'I' ? 'P' : r === 'S' ? 'L' : t.j === 'L' ? 'L' : 'P', o = pilihan(r, j), n = (v, l) => Number.isInteger(v) && v >= 0 && v < l.length ? v : 0, p = o.p.includes(t.p) ? t.p : 'tanpa';
   return { j, r: o.r.includes(t.r) ? t.r : o.r[0], w: n(t.w, WARNA_RAMBUT), p, k: n(t.k, WARNA_KERUDUNG), a: o.a.includes(t.a) && !(kerudung(p) && t.a === 'anting') ? t.a : 'tanpa', s: n(t.s, KULIT), b: n(t.b, BAJU) };
 }
 // Gaya awal anggota baru. Dipakai juga untuk memindahkan data lama berbentuk [gaya, kulit, baju].
 export function gayaAwal(r, [g = 0, s = 0, b = 0] = []) {
-  const D = { I: [{ p: 'bergo' }, { r: 'terurai', w: 1 }, { r: 'sanggul', w: 2 }], S: [{ r: 'samping', a: 'kacamata' }, { p: 'peci' }, { r: 'cepak', a: 'janggut' }], O: [{ p: 'bergo' }, { r: 'terurai', w: 3 }, { r: 'sanggul', w: 3 }],
-    A: [{ j: 'L', p: 'topi', w: 1 }, { j: 'P', r: 'kuncirdua', w: 1 }, { j: 'L', r: 'samping', w: 1 }], B: [{}, { r: 'pita' }, {}] };
+  const D = { I: [{ p: 'bergo' }, { r: 'terurai', w: 1 }, { r: 'sanggul', w: 2 }], S: [{ r: 'samping', a: 'kacamata' }, { p: 'peci' }, { r: 'cepak', a: 'tipis' }], O: [{ p: 'bergo' }, { r: 'terurai', w: 3 }, { r: 'sanggul', w: 3 }],
+    A: [{ j: 'L', p: 'topi', w: 1 }, { j: 'P', r: 'kuncirdua', w: 1 }, { j: 'L', r: 'jambulsamping', w: 1 }], B: [{}, { r: 'pita' }, {}] };
   return rapikan(r, { ...(D[r === 'L' ? 'A' : r][g] || {}), s, b });
 }

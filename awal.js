@@ -1,4 +1,4 @@
-// Rak Belanja v1.0.0 - animasi 3D: keluarga dan rak terisi
+// Rak Belanja v1.0.0 - animasi versi 3D: keluarga dan rak terisi (versi ringannya di awal2d.js)
 import{T,m,G,add,rb,cy,lat,warp,H,basket}from'./bentuk.js';
 import{RoomEnvironment}from'./three/RoomEnvironment.js';
 import{WARNA_RAMBUT,WARNA_KERUDUNG,KULIT,BAJU,BAJU_ASLI,kerudung}from'./katalog.js';
@@ -34,7 +34,9 @@ const RAMBUT={
  cepak(q,c){batok(q,c,1.2,-.34,.497)},
  ikal(q,c){batok(q,c,1.25,-.42);const n=44;for(let i=0;i<n;i++){const y=1-i/n*.98,f=i*2.4,s=Math.sqrt(1-y*y),v=new T.Vector3(Math.cos(f)*s,y,Math.sin(f)*s).applyAxisAngle(new T.Vector3(1,0,0),-.62).multiplyScalar(.52);bola(q,.125,c,v.toArray(),[1,1,1],[0,0,0],12)}},
  poni(q,c){batok(q,c,1.5,-.5);batok(q,c,1.27,-.08,.525)},
- jambulanak(q,c){batok(q,c,1.2,-.36);for(const[x,z,h]of[[-.15,.55,.26],[0,.62,.36],[.15,.55,.26]])add(q,new T.ConeGeometry(.115,h,20),c,[x,z,.17],[-.25,0,-x*2.4])},
+ jambulsamping(q,c){batok(q,c,1.3,-.42);bola(q,.35,c,[.04,.37,.18],[1.32,.56,1],[.25,0,-.14]);bola(q,.13,c,[.43,.26,.17],[.75,1.25,.95],[0,0,.25]);bola(q,.14,c,[-.4,.24,.13],[.7,1.1,1],[0,0,-.3])},
+ jambulanak(q,c){batok(q,c,1.22,-.38);bola(q,.32,c,[0,.38,.1],[1.15,.62,1]);for(const[x,y,z,h,k]of[[-.21,.47,.2,1.7,.12],[-.02,.52,.23,2.3,-.12],[.2,.47,.19,1.8,-.32]])add(q,warp(new T.SphereGeometry(.15,22,18),v=>{if(v.y>0){const f=1-.8*(v.y/.15)**1.3;v.x*=f;v.z*=f;v.y*=h}}),c,[x,y,z],[-.15,0,k])},
+ belahtengah(q,c){batok(q,c,1.3,-.5);for(const x of[-1,1]){bola(q,.3,c,[x*.23,.35,.17],[1.08,.6,1],[.2,0,x*-.62]);bola(q,.13,c,[x*.44,.13,.13],[.6,1.35,1],[0,0,x*.12])}},
  terurai(q,c){batok(q,c,1.36);bola(q,.3,c,[0,-.14,-.3],[1.5,1.7,.8]);for(const x of[-1,1])bola(q,.15,c,[x*.45,-.24,-.02],[.75,2.5,1.05],[0,0,x*.06])},
  sanggul(q,c){batok(q,c);bola(q,.21,c,[0,.58,-.12]);add(q,new T.TorusGeometry(.13,.035,10,28),'#ff5f94',[0,.45,-.1],[Math.PI/2-.2,0,0])},
  bob(q,c){batok(q,c,1.45,-.4);batok(q,c,1.2,-.1,.52);bola(q,.42,c,[0,-.08,-.17],[1.2,.98,.9]);for(const x of[-1,1])bola(q,.18,c,[x*.44,-.17,.02],[.7,1.65,1.4],[0,0,x*-.12])},
@@ -56,10 +58,16 @@ const PENUTUP={
  pashmina(q,c){kepalaKerudung(q,c);juntai(q,c,[[.36,-.3],[.44,-.42],[.5,-.56],[.48,-.62],[0,-.5]]);const d=gelap(c,.86);add(q,new T.TorusGeometry(.4,.1,14,44),d,[0,-.44,.02],[Math.PI/2+.22,.12,0],[1,.92,1]);add(q,rb(.27,.78,.09,.04),d,[.23,-.84,.42],[-.08,0,.1]);for(let i=0;i<4;i++)add(q,rb(.035,.1,.04,.012),c,[.18+i*.066,-1.25+i*.006,.45],[0,0,.1])},
  syari(q,c){kepalaKerudung(q,c);juntai(q,c,[[.36,-.3],[.5,-.44],[.62,-.72],[.71,-1.0],[.72,-1.06],[.68,-1.09],[0,-.95]])}
 };
+const jenggot=c=>c===WARNA_RAMBUT[0]?'#3d2417':gelap(c,.88);
+const kulitBawah=(q,c,mulai,r)=>add(q,new T.SphereGeometry(r,40,16,0,Math.PI*2,mulai,Math.PI-mulai),m(c,{roughness:.75,clearcoat:.1}),[0,0,0],[0,0,0],[1,.95,.95]);
+// rambut samping mengikuti lengkung wajah supaya menyambung ke jenggot
+const cambang=(q,c,akhir)=>{for(const p of[.06,Math.PI-.5])add(q,new T.SphereGeometry(.493,14,18,p,.44,.95,akhir-.93),c,[0,0,0],[0,0,0],[1,.95,.95])};
 const AKSESORI={
  kacamata(q){for(const x of[-.17,.17])add(q,new T.TorusGeometry(.115,.02,10,32),'#23304f',[x,.02,.47]);add(q,rb(.1,.025,.025,.01),'#23304f',[0,.03,.49])},
  kumis(q,c){for(const x of[-1,1])bola(q,.075,c,[x*.075,-.095,.465],[1.35,.5,.5],[0,0,x*-.28],16)},
- janggut(q,c){add(q,new T.SphereGeometry(.5,36,14,0,Math.PI*2,2.12,Math.PI-2.12),c,[0,0,.0],[-.12,0,0],[1,1,.98]);for(const x of[-1,1])bola(q,.14,c,[x*.435,-.13,.06],[.4,1.75,.85],[0,0,x*.1])},
+ tipis(q,c,t){cambang(q,c,1.72);kulitBawah(q,'#'+new T.Color(KULIT[t.s]).lerp(new T.Color('#3d2417'),.42).getHexString(),1.72,.483)},
+ dagu(q,c){bola(q,.14,jenggot(c),[0,-.41,.29],[1,1.05,.75],[-.45,0,0])},
+ rahang(q,c){cambang(q,c,2.2);kulitBawah(q,jenggot(c),2.16,.49)},
  anting(q){for(const x of[-1,1]){bola(q,.035,emas(),[x*.45,-.13,.19],[1,1,1],[0,0,0],12);bola(q,.055,emas(),[x*.455,-.23,.2],[.8,1.2,.8],[0,0,0],14)}}
 };
 const TINGGI={I:1.08,S:1.2,A:.82,L:.7,B:.62};
@@ -75,7 +83,7 @@ function orang(peran,t){
  if(kerudung(t.p))PENUTUP[t.p](h,WARNA_KERUDUNG[t.k]);
  else{ // rambut tinggi diganti yang pendek kalau memakai peci atau topi
   const tutup=t.p!=='tanpa',r=!tutup?t.r:t.j==='L'?'cepak':['sanggul','kuncirkuda','bando'].includes(t.r)?'terurai':t.r;RAMBUT[r](h,c);if(tutup)PENUTUP[t.p](h)}
- AKSESORI[t.a]?.(h,c);
+ AKSESORI[t.a]?.(h,c,t);
  if(peran==='A')add(b,rb(.5,.6,.26,.1),'#2f9e62',[0,.88,-.36]);
  if(peran==='B'){add(h,new T.TorusGeometry(.07,.025,10,24),'#ffd23f',[0,-.16,.52]);add(h,cy(.1,.1,.04),'#ffffff',[0,-.14,.48],[Math.PI/2,0,0])}
  g.scale.setScalar(TINGGI[peran]||(t.j==='P'?1.02:1.12));return{g,b,h,L,R}}
@@ -117,11 +125,13 @@ export function putar(wadah,jenis,mem,opsi={}){
  const rd=new T.WebGLRenderer({antialias:true,alpha:true});wadah.prepend(rd.domElement);rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.toneMapping=T.NeutralToneMapping;rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
  const sc=new T.Scene,cam=new T.PerspectiveCamera(26,1,.1,100),pm=new T.PMREMGenerator(rd);sc.environment=pm.fromScene(new RoomEnvironment,.04).texture;sc.environmentIntensity=.6;pm.dispose();
  const L=new T.DirectionalLight(0xfff4e0,2.2);L.position.set(-4,8,8);L.castShadow=true;L.shadow.mapSize.set(1024,1024);Object.assign(L.shadow.camera,{left:-6,right:6,top:6,bottom:-3,near:1,far:25});L.shadow.radius=5;L.shadow.normalBias=.04;sc.add(L);
- const c=jenis==='rak'?rak():keluarga(mem);sc.add(c.g);let t=opsi.mulai==='akhir'?c.end:opsi.mulai==='singkat'?c.end-.9:0,lalu=0,usai=false,hidup=true;
+ const c=jenis==='rak'?rak():keluarga(mem);sc.add(c.g);let bingkai=0,awalan=0,t=opsi.mulai==='akhir'?c.end:opsi.mulai==='singkat'?c.end-.9:0,lalu=0,usai=false,hidup=true;
  const ukur=()=>{const w=wadah.clientWidth,h=wadah.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cam.aspect=w/h;const top=(wadah.querySelector('.aj')?.offsetHeight||90)+6,bot=opsi.bawah?.()||104,free=Math.max(160,h-top-bot),tan=Math.tan(cam.fov*Math.PI/360),d=Math.max(c.w/2/tan/cam.aspect,(c.cy*2+.5)/2/tan*h/free),y=c.cy+(top+free/2-h/2)/h*2*d*tan;cam.position.set(0,y+d*.12,d);cam.lookAt(0,y,0);cam.updateProjectionMatrix()};
  const gambar=()=>{c.at(t);rd.render(sc,cam);if(!usai&&t>=c.end){usai=true;opsi.selesai?.()}};
  const ro=new ResizeObserver(()=>{ukur();if(hidup)gambar()});ro.observe(wadah);ukur();rd.compile(sc,cam);gambar();
- rd.setAnimationLoop(n=>{if(document.hidden){lalu=n;return}t+=lalu?Math.min(.05,(n-lalu)/1000):0;lalu=n;gambar()});
+ rd.setAnimationLoop(n=>{if(document.hidden){lalu=n;return}t+=lalu?Math.min(.05,(n-lalu)/1000):0;lalu=n;gambar();
+  // melapor bila gerakannya tersendat di HP ini
+  if(opsi.lambat&&awalan>=0){if(!awalan)awalan=n+400;else if(n>awalan){bingkai++;if(n-awalan>1800){if(bingkai/((n-awalan)/1000)<18)opsi.lambat();awalan=-1}}}});
  return{latar:c.bg,
   tokoh(x,y){const r=wadah.getBoundingClientRect(),q=new T.Raycaster;q.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),cam);const o=q.intersectObject(c.g,true).find(o=>o.object.userData.p)?.object.userData.p;if(o)o.hop=t;return o?.id},
   gaya(id,x){const p=c.P?.find(p=>p.id===id);if(p){p.t={...x};c.isi(p);p.hop=t;gambar()}},

@@ -16,7 +16,8 @@ Semua data disimpan di memori HP pengguna (IndexedDB) dan tidak dikirim ke mana 
 | `app.js` | Layar dan alur aplikasi |
 | `katalog.js` | Daftar barang umum, ikon, ruangan, dan anggota keluarga |
 | `simpan.js` | Penyimpanan di memori HP |
-| `awal.js`, `bentuk.js`, `three/` | Animasi 3D tampilan awal (pustaka three.js, lisensi MIT) |
+| `awal2d.js` | Tampilan awal versi 2D yang ringan (bawaan) |
+| `awal.js`, `bentuk.js`, `three/` | Tampilan awal versi 3D, diunduh hanya saat dipakai (pustaka three.js, lisensi MIT) |
 | `sw.js` | Mode tanpa internet |
 | `ikon/`, `merek/`, `font/` | Ikon 3D, logo, dan huruf Fredoka (lisensi OFL) |
 

@@ -3,7 +3,7 @@ import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_
 import { baca, tulis, hapus } from './simpan.js';
 
 // UJI naik setiap kiriman selama uji coba; samakan dengan sw.js
-const VERSI = '1.0.0', UJI = 4;
+const VERSI = '1.0.0', UJI = 5;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -19,7 +19,7 @@ const hari = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()
 const tgl = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
 
 /* ---------- data ---------- */
-const fresh = () => ({ v: 1, rev: 0, step: 'wel', room: 'dapur', mem: [{ id: 'm1', r: 'I', n: '', t: gayaAwal('I') }], items: null, kat: [], budget: 0, seq: 1, hist: [], cadang: '', calm: false, awal: 'keluarga', buka: '' });
+const fresh = () => ({ v: 1, rev: 0, step: 'wel', room: 'dapur', mem: [{ id: 'm1', r: 'I', n: '', t: gayaAwal('I') }], items: null, kat: [], budget: 0, seq: 1, hist: [], cadang: '', calm: false, awal: 'keluarga', mutu: 'auto', tawar: false, buka: '' });
 let s = fresh();
 
 // Memeriksa data dari memori HP atau file cadangan. Yang tidak dikenali dibuang.
@@ -38,7 +38,7 @@ function bersih(o) {
   })) : null;
   const hist = Array.isArray(o.hist) ? o.hist.filter(h => h && day(h.d) && Array.isArray(h.i)).slice(-36).map(h => ({ d: h.d, i: h.i.filter(x => Array.isArray(x) && typeof x[0] === 'string').slice(0, 600).map(x => [x[0].slice(0, 24), nil(x[1]), jml(x[2] ?? 1) || 1, SATUAN.includes(x[3]) ? x[3] : 'pcs']) })) : [];
   return { ...fresh(), rev: Number.isFinite(o.rev) ? o.rev : 0, step: items ? (['mem', 'cek', 'atur', 'toko', 'harga', 'lain'].includes(o.step) ? o.step : 'cek') : o.step === 'mem' ? 'mem' : 'wel',
-    room: adaR(o.room) ? o.room : 'dapur', mem, items, kat, budget: ang(o.budget), seq: Math.max(ang(o.seq, 1), ...mem.map(m => +m.id.slice(1)), ...kat.map(k => +k.id.slice(1))), hist, cadang: day(o.cadang) || '', calm: !!o.calm, awal: ['keluarga', 'rak', 'mati'].includes(o.awal) ? o.awal : 'keluarga', buka: day(o.buka) || '' };
+    room: adaR(o.room) ? o.room : 'dapur', mem, items, kat, budget: ang(o.budget), seq: Math.max(ang(o.seq, 1), ...mem.map(m => +m.id.slice(1)), ...kat.map(k => +k.id.slice(1))), hist, cadang: day(o.cadang) || '', calm: !!o.calm, awal: ['keluarga', 'rak', 'mati'].includes(o.awal) ? o.awal : 'keluarga', mutu: ['auto', '2d', '3d'].includes(o.mutu) ? o.mutu : 'auto', tawar: !!o.tawar, buka: day(o.buka) || '' };
 }
 let antre = Promise.resolve(), gagalSimpan = false;
 function save() {
@@ -99,7 +99,7 @@ const kosong = (h, p) => `<div class="scr pad"><h1>${h}</h1><p>${p}</p><button c
 const V = {
   wel: () => `<div class="scr"><div class="wel pad"><h1>Belanja bulanan tanpa ada yang terlewat</h1><p>Lihat rak di rumah, atur anggaran, lalu berangkat.</p>${ios && !terpasang() ? pasang() : ''}${basket(['beras', 'minyak', 'susu', 'telur', 'detergen', 'popok'], 'all')}<button class="go" data-a="step" data-v="mem">${ios && !terpasang() ? 'Lanjut tanpa memasang' : 'Mulai'}</button>${tawaran && !terpasang() ? '<button style="width:100%;margin-top:10px" data-a="pasang">Pasang di HP</button>' : ''}<p style="text-align:center;font-size:14px"><button style="background:none;min-height:44px" data-a="pulih">Punya file cadangan? Pulihkan</button></p></div></div>`,
 
-  mem: () => `<div class="scr pad"><h1>Siapa saja di rumah?</h1><p>Isi rak menyesuaikan pilihanmu. Nama boleh dikosongkan.</p><div class="roles">${Object.entries(ROLES).map(([k, t]) => `<button id="r-${k}" data-a="addm" data-v="${k}">+ ${t}</button>`).join('')}</div><div style="margin-top:18px">${s.mem.map((m, i) => `<div class="mem"><i class="dot" style="background:${COL[i % COL.length]}"></i><b>${ROLES[m.r]}</b><input id="nm-${m.id}" data-m="${m.id}" value="${esc(m.n)}" placeholder="Nama" aria-label="Nama ${ROLES[m.r]}" maxlength="20" autocomplete="off"><button class="x" data-a="delm" data-v="${m.id}" aria-label="Hapus ${ROLES[m.r]}">×</button></div>`).join('')}</div>${s.mem.length ? '<button style="width:100%;margin-top:12px" data-a="gaya">Atur gaya keluarga 3D</button>' : ''}</div><div class="foot"><button class="go" data-a="fill">${s.items ? 'Simpan' : 'Isi rak saya'}</button></div>`,
+  mem: () => `<div class="scr pad"><h1>Siapa saja di rumah?</h1><p>Isi rak menyesuaikan pilihanmu. Nama boleh dikosongkan.</p><div class="roles">${Object.entries(ROLES).map(([k, t]) => `<button id="r-${k}" data-a="addm" data-v="${k}">+ ${t}</button>`).join('')}</div><div style="margin-top:18px">${s.mem.map((m, i) => `<div class="mem"><i class="dot" style="background:${COL[i % COL.length]}"></i><b>${ROLES[m.r]}</b><input id="nm-${m.id}" data-m="${m.id}" value="${esc(m.n)}" placeholder="Nama" aria-label="Nama ${ROLES[m.r]}" maxlength="20" autocomplete="off"><button class="x" data-a="delm" data-v="${m.id}" aria-label="Hapus ${ROLES[m.r]}">×</button></div>`).join('')}</div>${s.mem.length ? '<button style="width:100%;margin-top:12px" data-a="gaya">Atur gaya keluarga</button>' : ''}</div><div class="foot"><button class="go" data-a="fill">${s.items ? 'Simpan' : 'Isi rak saya'}</button></div>`,
 
   cek: () => {
     const cell = [...live().filter(i => i.rm === s.room), null], rows = []; while (cell.length) rows.push(cell.splice(0, 3));
@@ -151,7 +151,7 @@ ${buy().length ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(m
     return `<div class="scr pad"><h1>Lainnya</h1>${pasang()}
 <div class="card"><h2>Keluarga</h2><p>${s.mem.map(m => esc(who(m.id).n)).join(', ') || 'Belum ada anggota'}</p><button data-a="step" data-v="mem">Ubah anggota keluarga</button></div>
 <div class="card"><h2>Cadangan data</h2><p>${s.cadang ? 'Terakhir dicadangkan ' + tgl(s.cadang) + '.' : 'Belum pernah dicadangkan.'} Data hanya ada di HP ini, jadi simpan salinannya untuk ganti HP.</p><button class="go" data-a="kirim">Kirim ke WhatsApp atau Drive</button><button data-a="unduh">Simpan file di HP</button><button data-a="pulih">Pulihkan dari file</button></div>
-<div class="card"><h2>Tampilan awal</h2><label>Saat aplikasi dibuka<select id="aw">${[['keluarga', 'Keluarga'], ['rak', 'Rak terisi'], ['mati', 'Tanpa animasi']].map(([k, t]) => `<option value="${k}" ${s.awal === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${s.awal === 'mati' ? '' : '<button data-a="lihat">Lihat animasinya</button>'}<button data-a="gaya">Atur gaya keluarga 3D</button></div>
+<div class="card"><h2>Tampilan awal</h2><label>Saat aplikasi dibuka<select id="aw">${[['keluarga', 'Keluarga'], ['rak', 'Rak terisi'], ['mati', 'Tanpa animasi']].map(([k, t]) => `<option value="${k}" ${s.awal === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label style="display:block;margin-top:12px">Kualitas animasi<select id="mu">${[['auto', 'Otomatis'], ['2d', '2D, ringan untuk semua HP'], ['3d', '3D, untuk HP yang kuat']].map(([k, t]) => `<option value="${k}" ${s.mutu === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${s.awal === 'mati' ? '' : '<button data-a="lihat">Lihat animasinya</button>'}<button data-a="gaya">Atur gaya keluarga</button></div>
 <div class="card"><label class="sw"><span>Kurangi efek dan animasi</span><input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>${x ? `<button data-a="balik">Munculkan lagi ${x} barang yang dihapus</button>` : ''}</div>
 <div class="card"><h2>Privasi</h2><p>Aplikasi ini tidak mengirim data ke mana pun. Tidak ada login, iklan, atau pelacak.</p><button class="del" data-a="kosongkan">Hapus semua data</button></div>
 <div class="vr"><img src="merek/logo-vrata-coklat.svg" alt="VRATA">Rak Belanja versi ${VERSI} (uji ${UJI})<br>Dibuat oleh VRATA</div></div>`;
@@ -270,7 +270,7 @@ $('kx').onclick = async () => {
   for (const i of l) i.rm = 'dapur'; s.kat = s.kat.filter(x => x !== k); s.room = 'dapur'; draw();
 };
 
-/* ---------- tampilan awal 3D ---------- */
+/* ---------- tampilan awal ---------- */
 const CONTOH = [['I', 0, 0], ['S', 0, 1], ['A', 0, 0], ['B', 0, 0]].map(([r, a, b], i) => ({ id: 'c' + i, r, t: gayaAwal(r, [a, b]) }));
 const tenang = () => s.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tunggu = ms => new Promise(ok => setTimeout(ok, ms));
@@ -278,11 +278,29 @@ function sapa() {
   const j = new Date().getHours(), w = j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam', ibu = s.mem.find(m => m.r === 'I');
   return `Selamat ${w}${ibu ? ', Bu' + (ibu.n.trim() ? ' ' + ibu.n.trim() : '') : ''}!`;
 }
-// Kode 3D baru dimuat saat dibutuhkan. Kalau HP tidak mendukung, aplikasi langsung terbuka.
+// HP dianggap kuat bila memori dan prosesornya cukup besar serta mendukung WebGL 2
+function kuat() {
+  if ((navigator.deviceMemory ?? 8) < 6 || (navigator.hardwareConcurrency || 2) < (navigator.deviceMemory ? 8 : 6)) return false;
+  try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; }
+}
+const sebentar = () => { clearTimeout(bt); bt = setTimeout(() => { $('bar').hidden = true; }, 10000); };
+let tersendat = false;
+function saran() {
+  if (tersendat) { tersendat = false; bar('Animasi 3D tersendat di HP ini.', 'Pakai 2D', () => { s.mutu = '2d'; draw(); }); return sebentar(); }
+  if (s.mutu !== 'auto' || s.tawar || !s.items || !kuat()) return;
+  s.tawar = true; save(); bar('HP-mu cukup kuat untuk animasi 3D.', 'Coba 3D', () => { s.mutu = '3d'; draw(); pembuka('keluarga', { paksa: true }); }); sebentar();
+}
+// Otomatis selalu memakai 2D sampai pengguna menerima tawaran 3D. File 3D baru diunduh saat dipakai,
+// dan kalau gagal dimuat, versi 2D yang tampil.
 async function panggung(jenis, judul, isi, mem, opsi) {
   $('ah').textContent = judul; $('as').textContent = isi; $('awal').style.background = jenis === 'rak' ? '#ffc8a2' : '#b9e0ff'; $('awal').classList.remove('pergi'); $('awal').hidden = false;
-  const m = await Promise.race([import('./awal.js'), tunggu(6000)]); if (!m) throw new Error('lambat');
-  await Promise.race([document.fonts.ready, tunggu(500)]);
+  if (s.mutu === '3d') {
+    try {
+      const m = await Promise.race([import('./awal.js'), tunggu(8000)]); await Promise.race([document.fonts.ready, tunggu(500)]);
+      if (m) return m.putar($('awal'), jenis, mem, { ...opsi, lambat: () => { tersendat = true; } });
+    } catch { $('awal').querySelector(':scope>canvas')?.remove(); }
+  }
+  const m = await import('./awal2d.js'); await Promise.race([document.fonts.ready, tunggu(500)]);
   return m.putar($('awal'), jenis, mem, opsi);
 }
 async function turun(k) { $('awal').classList.add('pergi'); await tunggu(tenang() ? 0 : 300); k?.tutup(); $('awal').hidden = true; $('al').hidden = $('ag').hidden = true; }
@@ -295,7 +313,7 @@ async function pembuka(jenis, { singkat = false, paksa = false } = {}) {
       !baru && s.mem.length ? s.mem : CONTOH, { mulai: singkat ? 'singkat' : '', selesai: () => setTimeout(lanjut, singkat ? 700 : 1300) });
     siap.then(x => { k = x; }, lanjut); await habis; if (!k) siap.then(x => x.tutup(), () => { /* tidak ada yang perlu ditutup */ });
   } catch { /* lanjut ke aplikasi */ }
-  $('awal').onclick = null; await turun(k);
+  $('awal').onclick = null; await turun(k); if (jenis !== 'rak' || paksa) saran();
 }
 async function aturGaya() {
   if (!s.mem.length || !$('awal').hidden) return;
@@ -329,7 +347,7 @@ async function aturGaya() {
   $('awal').onclick = e => { if (e.target.closest('#ag') || !k) return; const x = s.mem.find(a => a.id === k.tokoh(e.clientX, e.clientY)); if (x && x !== m) { m = x; panel(true); } };
   $('ag').hidden = false; panel(true);
   try { k = await panggung('keluarga', 'Gaya keluarga', 'Ketuk tokohnya, lalu pilih gayanya.', s.mem, { mulai: 'akhir', bawah: () => $('ag').offsetHeight + 8 }); panel(true); await beres; }
-  catch { bar('HP ini belum mendukung tampilan 3D.'); }
+  catch { bar('Gaya keluarga belum bisa dibuka. Coba lagi.'); }
   $('awal').onclick = null; await turun(k);
 }
 
@@ -375,6 +393,7 @@ app.onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.p) { const l = 
 app.onchange = e => {
   const t = e.target; if (t.dataset.p || t.id === 'bg') { const p = num(t.value); t.value = p ? id3(p) : ''; }
   if (t.id === 'aw') { s.awal = t.value; draw(); }
+  if (t.id === 'mu') { s.mutu = t.value; draw(); }
   if (t.id === 'calm') { s.calm = t.checked; draw(); }
 };
 addEventListener('popstate', e => { const v = e.state?.step; if (!v || !V[v] || (!s.items && !['wel', 'mem'].includes(v)) || (s.items && v === 'wel')) return; s.step = v; draw(); });
