@@ -1,10 +1,10 @@
-// Rak Belanja v1.1.0 - layar dan alur aplikasi
+// Rak Belanja v1.1.1 - layar dan alur aplikasi
 import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_RAMBUT, WARNA_KERUDUNG, KULIT, BAJU, BAJU_ASLI, kerudung, bisaJenis, pilihan, rapikan, gayaAwal } from './katalog.js';
 import { baca, tulis, hapus } from './simpan.js';
 import { hitung, tekan, pecah } from './hitung.js';
 
 // UJI 0 = versi resmi; di atas 0 = kiriman uji coba. Samakan dengan sw.js
-const VERSI = '1.1.0', UJI = 0;
+const VERSI = '1.1.1', UJI = 1;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -218,8 +218,8 @@ let ed = null, ic = 'lain', picked = false;
 function guess(t) {
   const w = t.toLowerCase().split(/[^a-z]+/).filter(x => x.length > 2); if (!w.length) return 'lain';
   const q = w.join(' '), e = CAT.find(c => q.includes(c[1].toLowerCase())); if (e) return e[0];
-  let best = 'lain', top = 0;
-  for (const k of IK) { const ks = k[2].toLowerCase().split(/[^a-z]+/), n = w.filter(x => ks.some(y => y === x || (x.length > 3 && y.startsWith(x)))).length; if (n > top) { top = n; best = k[0]; } }
+  let best = 'lain', top = 0; // kata pertama paling menentukan: "kerupuk udang" adalah kerupuk, bukan udang
+  for (const k of IK) { const ks = k[2].toLowerCase().split(/[^a-z]+/), n = w.reduce((a, x, i) => a + (ks.some(y => y === x || (x.length > 3 && y.startsWith(x))) ? (i ? 1 : 2.5) : 0), 0); if (n > top) { top = n; best = k[0]; } }
   return best;
 }
 function mark(go) { $('ikl').textContent = 'Ikon: ' + IK.find(k => k[0] === ic)[1]; for (const b of $('ik').children) { const on = b.dataset.i === ic; b.setAttribute('aria-checked', on); if (on && go) $('ik').scrollTop = b.offsetTop - $('ik').offsetTop - 40; } }

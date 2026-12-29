@@ -1,4 +1,4 @@
-// Rak Belanja v1.1.0 - bentuk 3D barang dan keranjang
+// Rak Belanja v1.1.1 - bentuk 3D barang dan keranjang
 import * as T from './three/three.module.min.js';import{RoundedBoxGeometry as RB}from'./three/RoundedBoxGeometry.js';
 const m=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.42,clearcoat:.5,clearcoatRoughness:.3,side:T.DoubleSide,...o});
 const G=()=>new T.Group,add=(g,geo,c,p=[0,0,0],r=[0,0,0],s=[1,1,1])=>{const x=new T.Mesh(geo,c.isMaterial?c:m(c));x.position.set(...p);x.rotation.set(...r);x.scale.set(...s);x.castShadow=x.receiveShadow=true;g.add(x);return x};

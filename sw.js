@@ -1,6 +1,6 @@
-// Rak Belanja v1.1.0 - membuat aplikasi bisa dibuka tanpa internet
+// Rak Belanja v1.1.1 - membuat aplikasi bisa dibuka tanpa internet
 // HP hanya menerima pembaruan kalau VERSI atau UJI di sini berubah. File baru harus ditambahkan ke BERKAS.
-const VERSI = '1.1.0', UJI = 0, AWALAN = 'rak-belanja-', NAMA = AWALAN + VERSI + (UJI ? '-uji' + UJI : '');
+const VERSI = '1.1.1', UJI = 1, AWALAN = 'rak-belanja-', NAMA = AWALAN + VERSI + (UJI ? '-uji' + UJI : '');
 const BERKAS = [
   './', 'app.css', 'app.js', 'katalog.js', 'awal2d.js', 'simpan.js', 'hitung.js',
   'manifest.webmanifest', 'font/fredoka.woff2', 'merek/ikon-192.png', 'merek/logo-vrata-coklat.svg', 'ikon/alattulis.webp',
@@ -16,7 +16,15 @@ const BERKAS = [
   'ikon/sabun.webp', 'ikon/sampo.webp', 'ikon/sapu.webp', 'ikon/sarden.webp', 'ikon/sereal.webp',
   'ikon/sikat.webp', 'ikon/sirup.webp', 'ikon/susu.webp', 'ikon/susuanak.webp', 'ikon/tanaman.webp',
   'ikon/teh.webp', 'ikon/telur.webp', 'ikon/tisu.webp', 'ikon/tisubasah.webp', 'ikon/tisugulung.webp',
-  'ikon/wortel.webp'
+  'ikon/wortel.webp',
+  'ikon/tepung.webp', 'ikon/santan.webp', 'ikon/cabai.webp', 'ikon/tomat.webp', 'ikon/kentang.webp',
+  'ikon/tahu.webp', 'ikon/tempe.webp', 'ikon/bumbu.webp', 'ikon/saus.webp', 'ikon/margarin.webp',
+  'ikon/kerupuk.webp', 'ikon/kacang.webp', 'ikon/airbotol.webp', 'ikon/jus.webp', 'ikon/yoghurt.webp',
+  'ikon/eskrim.webp', 'ikon/cokelat.webp', 'ikon/permen.webp', 'ikon/kapas.webp', 'ikon/cottonbud.webp',
+  'ikon/tabirsurya.webp', 'ikon/deodoran.webp', 'ikon/handuk.webp', 'ikon/pemutih.webp', 'ikon/spons.webp',
+  'ikon/kantongsampah.webp', 'ikon/obatnyamuk.webp', 'ikon/sarungtangan.webp', 'ikon/ember.webp', 'ikon/buburbayi.webp',
+  'ikon/bedakbayi.webp', 'ikon/tassekolah.webp', 'ikon/krayon.webp', 'ikon/masker.webp', 'ikon/termometer.webp',
+  'ikon/obatbatuk.webp'
 ];
 // File 3D tidak diunduh di awal. Disimpan hanya kalau pengguna memakai versi 3D.
 const BERAT = /\/(awal|bentuk)\.js$|\/three\/[^/]+\.js$/;
