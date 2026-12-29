@@ -4,7 +4,7 @@ import { baca, tulis, hapus } from './simpan.js';
 import { hitung, tekan, pecah } from './hitung.js';
 
 // UJI 0 = versi resmi; di atas 0 = kiriman uji coba. Samakan dengan sw.js
-const VERSI = '1.1.0', UJI = 1;
+const VERSI = '1.1.0', UJI = 0;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
