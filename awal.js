@@ -1,4 +1,4 @@
-// Rak Belanja v1.0.0 - animasi versi 3D: keluarga dan rak terisi (versi ringannya di awal2d.js)
+// Rak Belanja v1.1.0 - animasi versi 3D: keluarga dan rak terisi (versi ringannya di awal2d.js)
 import{T,m,G,add,rb,cy,lat,warp,H,basket}from'./bentuk.js';
 import{RoomEnvironment}from'./three/RoomEnvironment.js';
 import{WARNA_RAMBUT,WARNA_KERUDUNG,KULIT,BAJU,BAJU_ASLI,kerudung}from'./katalog.js';

@@ -1,9 +1,10 @@
-// Rak Belanja v1.0.0 - layar dan alur aplikasi
+// Rak Belanja v1.1.0 - layar dan alur aplikasi
 import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_RAMBUT, WARNA_KERUDUNG, KULIT, BAJU, BAJU_ASLI, kerudung, bisaJenis, pilihan, rapikan, gayaAwal } from './katalog.js';
 import { baca, tulis, hapus } from './simpan.js';
+import { hitung, tekan, pecah } from './hitung.js';
 
 // UJI 0 = versi resmi; di atas 0 = kiriman uji coba. Samakan dengan sw.js
-const VERSI = '1.0.0', UJI = 0;
+const VERSI = '1.1.0', UJI = 1;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -89,7 +90,8 @@ const pasang = () => terpasang() ? '' : ios
 /* ---------- potongan tampilan ---------- */
 let spin = null, drop = null, last = '';
 const sp = (i, c = '') => `<i class="sp ${c}" style="background-image:url(ikon/${esc(i)}.webp)"></i>`;
-const pin = i => `<input class="pi" id="p-${i.id}" data-p="${i.id}" inputmode="numeric" maxlength="11" autocomplete="off" enterkeyhint="next" placeholder="Total" aria-label="Total harga ${esc(i.n + qt(i))}" value="${i.p ? id3(tot(i)) : ''}">`;
+const KAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3.5"/><path d="M8 7h8M8.2 12h.01M12 12h.01M15.8 12h.01M8.2 16.5h.01M12 16.5h.01M15.8 16.5h.01"/></svg>';
+const pin = i => `<div class="pw"><button class="kl" id="h-${i.id}" data-a="kalk" data-v="${i.id}" aria-label="Hitung harga ${esc(i.n)}">${KAL}</button><input class="pi" id="p-${i.id}" data-p="${i.id}" inputmode="numeric" maxlength="11" autocomplete="off" enterkeyhint="next" placeholder="Total" aria-label="Total harga ${esc(i.n + qt(i))}" value="${i.p ? id3(tot(i)) : ''}"></div>`;
 const nav = () => `<nav>${[['cek', 'Cek'], ['atur', 'Atur'], ['toko', 'Belanja'], ['lain', 'Lainnya']].map(([k, t]) => `<button id="n-${k}" data-a="step" data-v="${k}" aria-pressed="${s.step === k || (k === 'toko' && s.step === 'harga')}">${t}</button>`).join('')}</nav>`;
 const POS = [[50, 22, -10], [122, 4, 4], [192, 22, 11], [84, 48, -14], [156, 46, 8], [210, 58, 14], [42, 60, -5], [120, 62, 0]];
 const basket = (l, anim) => `<div class="bk" aria-hidden="true"><img class="b" src="ikon/keranjang-belakang.webp" alt="">${l.slice(-8).map((i, k) => `<div class="${anim === 'all' || anim === i.id ? 'drop' : ''}" style="left:${POS[k][0] - 14}px;top:${POS[k][1]}px;${anim === 'all' ? `animation-delay:${k * .12}s;animation-fill-mode:backwards` : ''}"><div style="rotate:${POS[k][2]}deg">${sp(i.ic || i)}</div></div>`).join('')}<img class="b" src="ikon/keranjang-depan.webp" alt=""></div>`;
@@ -134,7 +136,7 @@ ${buy().length ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(m
     const l = buy(), dn = l.filter(i => i.done), left = l.length - dn.length;
     if (!need().length) return kosong('Belum ada daftar', 'Tandai dulu barang yang habis di Cek.');
     if (!l.length) return kosong('Semua ditunda', 'Tidak ada yang perlu dibeli sekarang.');
-    return `<div class="scr"><div style="padding:18px 18px 0"><h1>${left ? left + ' barang lagi' : 'Semua sudah masuk!'}</h1><p><span id="hs">${rp(sum(dn))}</span>${s.budget ? ' dari anggaran ' + rp(s.budget) : ' di keranjang'}</p></div>
+    return `<div class="scr"><div class="ats"><div><h1>${left ? left + ' barang lagi' : 'Semua sudah masuk!'}</h1><p><span id="hs">${rp(sum(dn))}</span>${s.budget ? ' dari anggaran ' + rp(s.budget) : ' di keranjang'}</p></div><button id="hk" data-a="kalk">${KAL}Kalkulator</button></div>
 <div style="height:250px;overflow:hidden;display:flex"><div style="margin:auto;scale:.8">${basket([...dn].sort((a, b) => a.done - b.done), drop)}</div></div>
 <div class="list">${[...l.filter(i => !i.done), ...dn].map(i => `<div class="cr"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg><span>${esc(i.n)}${qt(i)}</span>${i.done ? '' : sp(i.ic)}</button>${i.done ? pin(i) : ''}</div>`).join('')}${dn.length ? `<button class="go" style="margin-top:18px" data-a="step" data-v="harga">${left ? 'Selesai belanja' : 'Selesai, lanjut isi harga'}</button>` : ''}</div></div>`;
   },
@@ -247,6 +249,34 @@ $('fm').onsubmit = e => {
   else s.items.push({ id: 'u' + Date.now().toString(36), need: true, later: false, done: 0, last: 0, del: false, hid: false, ...v });
   $('dg').close(); draw();
 };
+
+/* ---------- kalkulator ---------- */
+// Dibuka dari layar Belanja (hanya menghitung) atau dari kolom harga (hasilnya bisa langsung dipakai)
+let ht = '', selesaiH = false, pakai = null;
+const angkaH = t => { const p = t.endsWith('%') ? '%' : '', [a, b] = t.replace('%', '').split('.'); return id3(+a) + (b === undefined ? '' : ',' + b) + p; };
+const OPH = { '+': ' + ', '-': ' − ', '*': ' × ', '/': ' ÷ ' };
+function gambarH() {
+  const r = hitung(ht), n = r?.hasil ?? 0, bisa = !!pakai && !!r && !r.galat && Math.round(n) > 0 && n <= 999999999;
+  $('he').textContent = pecah(ht).map(t => OPH[t] || angkaH(t)).join('') || (pakai ? 'Ketik harga, lalu pilih diskonnya' : 'Ketik angkanya'); $('he').scrollLeft = 9999;
+  $('hr').textContent = r?.galat || (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('id-ID', { maximumFractionDigits: 2 }); $('hr').classList.toggle('kecil', !!r?.galat);
+  $('hm').textContent = r?.hemat > 0 ? 'Hemat ' + rp(Math.round(r.hemat)) : '';
+  $('hp').hidden = !pakai; $('hp').disabled = !bisa; $('hp').textContent = bisa ? 'Pakai ' + rp(Math.round(n)) : 'Pakai harga ini';
+}
+function tombolH(k) {
+  if (k === '=') { const r = hitung(ht); if (r && !r.galat && r.hasil >= 0) { ht = String(r.hasil); selesaiH = true; } return gambarH(); }
+  if (selesaiH && /^[\d.]/.test(k)) ht = ''; // setelah =, angka baru memulai hitungan baru
+  selesaiH = false; ht = tekan(ht, k); gambarH();
+}
+function kalk(judul, awal, fn) { pakai = fn; ht = awal ? String(awal) : ''; selesaiH = !!awal; $('hj').textContent = judul; gambarH(); $('hd').showModal(); }
+$('hd').onclick = e => { const b = e.target.closest('[data-k]'); if (b) tombolH(b.dataset.k); };
+$('hd').onkeydown = e => {
+  const k = { Enter: '=', Backspace: 'hapus', Delete: 'C', ',': '.', x: '*' }[e.key] || e.key;
+  if (e.ctrlKey || e.metaKey || (e.key === 'Enter' && e.target.closest('button') && e.target.id !== 'hd') || !/^([\d.+\-*/%=C]|hapus)$/.test(k)) return;
+  e.preventDefault(); tombolH(k);
+};
+$('hc').onclick = () => $('hd').close();
+$('hp').onclick = () => { const n = Math.round(hitung(ht).hasil); $('hd').close(); pakai(n); };
+$('dh').innerHTML = KAL; $('dh').onclick = () => kalk('Total harga ' + ($('dn').value.trim() || 'barang'), num($('dp').value), n => { $('dp').value = id3(n); ubahH = true; perSat(); });
 
 /* ---------- jendela kategori ---------- */
 let ek = null, kc = WARNA[0];
@@ -374,6 +404,7 @@ const A = {
 };
 // Aksi yang tidak langsung menggambar ulang layar
 const B = {
+  kalk: v => { const i = v && brg(v); if (i) kalk('Total harga ' + i.n + qt(i), i.p ? tot(i) : 0, n => { setTot(i, n); draw(); }); else kalk('Kalkulator', 0, null); },
   lihat: () => pembuka(s.awal, { paksa: true }), gaya: aturGaya,
   kbaru: () => kdlg(null), kubah: () => kdlg(s.room), new: () => dlg(null), edit: v => dlg(v), kirim, unduh, pulih: () => $('berkas').click(),
   pasang: async () => { const t = tawaran; if (!t) return; tawaran = null; t.prompt(); await t.userChoice; draw(false); },

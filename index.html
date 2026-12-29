@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Rak Belanja v1.0.0 -->
+<!-- Rak Belanja v1.1.0 -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -25,7 +25,7 @@
 <div id="ikl">Ikon</div><div id="ik" role="radiogroup" aria-labelledby="ikl"></div>
 <label>Untuk siapa<select id="dw"></select></label>
 <div class="two"><label>Jumlah<input id="dq" inputmode="decimal" maxlength="7" autocomplete="off"></label><label>Satuan<select id="du"></select></label></div>
-<label>Total harga (Rp)<input id="dp" inputmode="numeric" maxlength="11" placeholder="Boleh kosong" autocomplete="off"></label><p id="ds"></p>
+<div class="dph"><label>Total harga (Rp)<input id="dp" inputmode="numeric" maxlength="11" placeholder="Boleh kosong" autocomplete="off"></label><button type="button" id="dh" aria-label="Buka kalkulator"></button></div><p id="ds"></p>
 <label>Kategori<select id="dk"></select></label>
 <label>Prioritas<select id="dr"><option value="1">Wajib</option><option value="0">Bisa ditunda</option></select></label>
 <div class="bt"><button type="button" id="dx">Hapus</button><button type="button" id="dc">Batal</button><button class="go">Simpan</button></div></form></dialog>
@@ -33,6 +33,11 @@
 <label>Nama kategori<input id="kn" maxlength="24" required autocomplete="off" placeholder="misalnya Hewan peliharaan"></label>
 <div id="kwl" class="lbl">Warna</div><div id="kw" role="radiogroup" aria-labelledby="kwl"></div>
 <div class="bt"><button type="button" id="kx">Hapus</button><button type="button" id="kc">Batal</button><button class="go">Simpan</button></div></form></dialog>
+<dialog id="hd" aria-labelledby="hj"><h2 id="hj"></h2>
+<div class="hl"><div id="he"></div><div id="hr" role="status"></div><div id="hm"></div></div>
+<div class="hds" role="group" aria-label="Potongan harga"><button data-k="-10%" aria-label="Diskon 10 persen">−10%</button><button data-k="-20%" aria-label="Diskon 20 persen">−20%</button><button data-k="-30%" aria-label="Diskon 30 persen">−30%</button><button data-k="-50%" aria-label="Diskon 50 persen">−50%</button><button data-k="-70%" aria-label="Diskon 70 persen">−70%</button></div>
+<div class="ht"><button data-k="C" class="o" aria-label="Hapus semua">C</button><button data-k="hapus" class="o" aria-label="Hapus satu angka">⌫</button><button data-k="%" class="o" aria-label="persen">%</button><button data-k="/" class="o" aria-label="bagi">÷</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="*" class="o" aria-label="kali">×</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-" class="o" aria-label="kurang">−</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="+" class="o" aria-label="tambah">+</button><button data-k="0">0</button><button data-k="000" aria-label="tiga nol">000</button><button data-k="." aria-label="koma">,</button><button data-k="=" class="s" aria-label="sama dengan">=</button></div>
+<div class="bt"><button type="button" id="hc">Tutup</button><button type="button" id="hp" class="go">Pakai harga ini</button></div></dialog>
 <dialog id="tq"><h2 id="th"></h2><p id="tp"></p><div class="bt"><button id="tn"></button><button id="ty" class="go"></button></div></dialog>
 <input id="berkas" type="file" accept=".json,.txt,application/json,text/plain" hidden>
 <script type="module" src="app.js"></script>

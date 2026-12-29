@@ -1,4 +1,4 @@
-// Rak Belanja v1.0.0 - katalog umum tanpa merek
+// Rak Belanja v1.1.0 - katalog umum tanpa merek
 // id, nama, ruangan, untuk (K keluarga, I ibu, S suami, B bayi, L balita, A anak sekolah), wajib (1) atau bisa ditunda (0), kata kunci tambahan
 export const CAT = [
   ["beras", "Beras", "dapur", "K", 1, ""],

@@ -18,6 +18,7 @@ Semua data disimpan di memori HP pengguna (IndexedDB) dan tidak dikirim ke mana 
 | `simpan.js` | Penyimpanan di memori HP |
 | `awal2d.js` | Tampilan awal versi 2D yang ringan (bawaan) |
 | `awal.js`, `bentuk.js`, `three/` | Tampilan awal versi 3D, diunduh hanya saat dipakai (pustaka three.js, lisensi MIT) |
+| `hitung.js` | Penghitung untuk kalkulator dan diskon |
 | `sw.js` | Mode tanpa internet |
 | `ikon/`, `merek/`, `font/` | Ikon 3D, logo, dan huruf Fredoka (lisensi OFL) |
 
