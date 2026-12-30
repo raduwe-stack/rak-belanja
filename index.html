@@ -20,17 +20,15 @@
 <button id="al" hidden>Lewati</button>
 <div id="ag" hidden><h2 id="gn"></h2><div id="gt" aria-label="Bagian yang diubah"></div><div id="go" role="radiogroup" aria-labelledby="gn"></div><button id="gs" class="go">Selesai</button></div></div>
 <div id="bar" role="status" hidden><span></span><button id="bb"></button></div>
-<dialog id="dg"><form id="fm"><h2 id="dt"></h2>
-<label>Nama barang<input id="dn" maxlength="40" required autocomplete="off"></label>
-<label>Merek (boleh kosong)<input id="dm" maxlength="30" autocomplete="off" placeholder="Merek yang biasa dibeli"></label>
-<div id="ikl">Ikon</div><div id="ik" role="radiogroup" aria-labelledby="ikl"></div>
-<label>Untuk siapa<select id="dw"></select></label>
+<dialog id="dg"><form id="fm"><h2 id="dt" tabindex="-1" autofocus></h2>
+<div class="nm"><button type="button" id="ib" aria-expanded="false" aria-controls="ikp"></button><label>Nama barang<input id="dn" maxlength="40" required autocomplete="off"></label></div>
+<div id="ikp" hidden><div id="ikl">Ikon</div><div id="ik" role="radiogroup" aria-labelledby="ikl"></div></div>
+<div class="two"><label>Merek<input id="dm" maxlength="30" autocomplete="off" placeholder="Boleh kosong"></label><label>Untuk siapa<select id="dw"></select></label></div>
 <div class="two"><label>Jumlah<input id="dq" inputmode="decimal" maxlength="7" autocomplete="off"></label><label>Satuan<select id="du"></select></label></div>
-<div class="dph"><label>Total harga (Rp)<input id="dp" inputmode="numeric" maxlength="11" placeholder="Boleh kosong" autocomplete="off"></label><button type="button" id="dh" aria-label="Buka kalkulator"></button></div><p id="ds"></p>
-<label>Kategori<select id="dk"></select></label>
-<label>Prioritas<select id="dr"><option value="1">Wajib</option><option value="0">Bisa ditunda</option></select></label>
+<div class="dph"><label>Total harga (Rp)<small id="ds"></small><input id="dp" inputmode="numeric" maxlength="11" placeholder="Boleh kosong" autocomplete="off"></label><button type="button" id="dh" aria-label="Buka kalkulator"></button></div>
+<div class="two"><label>Kategori<select id="dk"></select></label><label>Prioritas<select id="dr"><option value="1">Wajib</option><option value="0">Bisa ditunda</option></select></label></div>
 <div class="bt"><button type="button" id="dx">Hapus</button><button type="button" id="dc">Batal</button><button class="go">Simpan</button></div></form></dialog>
-<dialog id="kd"><form id="kf"><h2 id="kt"></h2>
+<dialog id="kd"><form id="kf"><h2 id="kt" tabindex="-1" autofocus></h2>
 <label>Nama kategori<input id="kn" maxlength="24" required autocomplete="off" placeholder="misalnya Hewan peliharaan"></label>
 <div id="kwl" class="lbl">Warna</div><div id="kw" role="radiogroup" aria-labelledby="kwl"></div>
 <div class="bt"><button type="button" id="kx">Hapus</button><button type="button" id="kc">Batal</button><button class="go">Simpan</button></div></form></dialog>

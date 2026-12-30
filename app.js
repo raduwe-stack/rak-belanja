@@ -241,8 +241,13 @@ function guess(t) {
   for (const k of IK) { const ks = k[2].toLowerCase().split(/[^a-z]+/), n = w.reduce((a, x, i) => a + (ks.some(y => y === x || (x.length > 3 && y.startsWith(x))) ? (i ? 1 : 2.5) : 0), 0); if (n > top) { top = n; best = k[0]; } }
   return best;
 }
-function mark(go) { $('ikl').textContent = 'Ikon: ' + IK.find(k => k[0] === ic)[1]; for (const b of $('ik').children) { const on = b.dataset.i === ic; b.setAttribute('aria-checked', on); if (on && go) $('ik').scrollTop = b.offsetTop - $('ik').offsetTop - 40; } }
-$('ik').onclick = e => { const b = e.target.closest('button'); if (b) { ic = b.dataset.i; picked = true; mark(); } };
+function mark(go) {
+  const nama = IK.find(k => k[0] === ic)[1]; $('ikl').textContent = 'Ikon: ' + nama; $('ib').innerHTML = sp(ic) + '<span>Ganti</span>'; $('ib').setAttribute('aria-label', `Ikon ${nama}, ganti`);
+  for (const b of $('ik').children) { const on = b.dataset.i === ic; b.setAttribute('aria-checked', on); if (on && go) $('ik').scrollTop = b.offsetTop - $('ik').offsetTop - 40; } }
+$('ik').onclick = e => { const b = e.target.closest('button'); if (b) { ic = b.dataset.i; picked = true; mark(); pilihIkon(false); } };
+// Daftar ikon hanya dibuka saat diperlukan, supaya seluruh isian muat tanpa menggulir
+function pilihIkon(buka) { $('ikp').hidden = !buka; $('ib').setAttribute('aria-expanded', buka); if (buka) { document.activeElement?.blur(); mark(true); } }
+$('ib').onclick = () => pilihIkon($('ikp').hidden);
 $('dn').oninput = e => { if (!picked) { ic = guess(e.target.value); mark(true); } };
 // Total ikut berubah saat jumlah diganti, kecuali harganya baru saja diketik
 let hs = 0, ubahH = false;
@@ -257,7 +262,8 @@ function dlg(id) {
   $('dt').textContent = id ? 'Ubah barang' : 'Barang lain'; $('dx').hidden = !id; $('dn').value = i.n; $('dm').value = i.b || ''; hs = i.p; ubahH = false; $('dp').value = i.p ? id3(tot(i)) : ''; $('dq').value = ang3(i.q).replace(/\./g, '');
   $('du').innerHTML = SATUAN.map(u => `<option>${u}</option>`).join(''); $('du').value = i.u; $('dk').innerHTML = ruang().map(k => `<option value="${k.id}">${esc(k.n)}</option>`).join(''); $('dk').value = i.rm; perSat(); $('dr').value = i.w;
   $('dw').innerHTML = ['K', ...s.mem.map(m => m.id)].map(w => `<option value="${w}">${esc(who(w).n)}</option>`).join(''); $('dw').value = i.own;
-  ic = i.ic || 'lain'; picked = !!id; $('dg').showModal(); $('dg').scrollTop = 0; mark(true);
+  ic = i.ic || 'lain'; picked = !!id; pilihIkon(false); mark(); $('dg').showModal(); $('dg').scrollTop = 0;
+  if (!id) $('dn').focus(); // papan ketik hanya terbuka sendiri untuk barang baru
 }
 $('dc').onclick = () => $('dg').close();
 $('dx').onclick = () => { const i = brg(ed); i.del = true; $('dg').close(); draw(); bar(i.n + ' dihapus.', 'Urungkan', () => { const b = brg(i.id); if (b) b.del = false; draw(); }); bt = setTimeout(() => { $('bar').hidden = true; }, 8000); };
@@ -317,7 +323,7 @@ let ek = null, kc = WARNA[0];
 function kdlg(id) {
   ek = id; const k = s.kat.find(x => x.id === id); if (!id && s.kat.length >= 12) return bar('Paling banyak 12 kategori tambahan.');
   kc = k?.c || WARNA[s.kat.length % WARNA.length]; $('kt').textContent = id ? 'Ubah kategori' : 'Kategori baru'; $('kn').value = k?.n || ''; $('kx').hidden = !id;
-  $('kw').innerHTML = WARNA.map((c, i) => `<button type="button" role="radio" aria-label="Warna ${i + 1}" aria-checked="${c === kc}" data-c="${c}" style="background:${c}"></button>`).join(''); $('kd').showModal();
+  $('kw').innerHTML = WARNA.map((c, i) => `<button type="button" role="radio" aria-label="Warna ${i + 1}" aria-checked="${c === kc}" data-c="${c}" style="background:${c}"></button>`).join(''); $('kd').showModal(); if (!id) $('kn').focus();
 }
 $('kw').onclick = e => { const b = e.target.closest('button'); if (!b) return; kc = b.dataset.c; for (const x of $('kw').children) x.setAttribute('aria-checked', x === b); };
 $('kc').onclick = () => $('kd').close();
