@@ -5,7 +5,7 @@ import { hitung, tekan, pecah } from './hitung.js';
 import { tenang, naik, catat, lanjut, gulir, geserTutup, bisaNyala, nyala, getar } from './gerak.js';
 
 // UJI 0 = versi resmi; di atas 0 = kiriman uji coba. Samakan dengan sw.js
-const VERSI = '1.1.3', UJI = 1;
+const VERSI = '1.1.3', UJI = 0;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
