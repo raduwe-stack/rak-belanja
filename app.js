@@ -1,10 +1,10 @@
-// Rak Belanja v1.1.1 - layar dan alur aplikasi
+// Rak Belanja v1.1.2 - layar dan alur aplikasi
 import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_RAMBUT, WARNA_KERUDUNG, KULIT, BAJU, BAJU_ASLI, kerudung, bisaJenis, pilihan, rapikan, gayaAwal } from './katalog.js';
 import { baca, tulis, hapus } from './simpan.js';
 import { hitung, tekan, pecah } from './hitung.js';
 
 // UJI 0 = versi resmi; di atas 0 = kiriman uji coba. Samakan dengan sw.js
-const VERSI = '1.1.1', UJI = 0;
+const VERSI = '1.1.2', UJI = 1;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -99,7 +99,7 @@ const kosong = (h, p) => `<div class="scr pad"><h1>${h}</h1><p>${p}</p><button c
 
 /* ---------- layar ---------- */
 const V = {
-  wel: () => `<div class="scr"><div class="wel pad"><h1>Belanja bulanan tanpa ada yang terlewat</h1><p>Lihat rak di rumah, atur anggaran, lalu berangkat.</p>${ios && !terpasang() ? pasang() : ''}${basket(['beras', 'minyak', 'susu', 'telur', 'detergen', 'popok'], 'all')}<button class="go" data-a="step" data-v="mem">${ios && !terpasang() ? 'Lanjut tanpa memasang' : 'Mulai'}</button>${tawaran && !terpasang() ? '<button style="width:100%;margin-top:10px" data-a="pasang">Pasang di HP</button>' : ''}<p style="text-align:center;font-size:14px"><button style="background:none;min-height:44px" data-a="pulih">Punya file cadangan? Pulihkan</button></p></div></div>`,
+  wel: () => `<div class="scr"><div class="wel pad"><h1>Belanja bulanan tanpa ada yang terlewat</h1><p>Lihat rak di rumah, atur anggaran, lalu berangkat.</p>${ios && !terpasang() ? pasang() : ''}${basket(['beras', 'minyak', 'susu', 'telur', 'detergen', 'popok'], 'all')}${tawaran && !terpasang() ? '<button style="width:100%;margin-top:10px" data-a="pasang">Pasang di HP</button>' : ''}<p style="text-align:center;font-size:14px"><button style="background:none;min-height:44px" data-a="pulih">Punya file cadangan? Pulihkan</button></p></div></div><div class="foot"><button class="go" data-a="step" data-v="mem">${ios && !terpasang() ? 'Lanjut tanpa memasang' : 'Mulai'}</button></div>`,
 
   mem: () => `<div class="scr pad"><h1>Siapa saja di rumah?</h1><p>Isi rak menyesuaikan pilihanmu. Nama boleh dikosongkan.</p><div class="roles">${Object.entries(ROLES).map(([k, t]) => `<button id="r-${k}" data-a="addm" data-v="${k}">+ ${t}</button>`).join('')}</div><div style="margin-top:18px">${s.mem.map((m, i) => `<div class="mem"><i class="dot" style="background:${COL[i % COL.length]}"></i><b>${ROLES[m.r]}</b><input id="nm-${m.id}" data-m="${m.id}" value="${esc(m.n)}" placeholder="Nama" aria-label="Nama ${ROLES[m.r]}" maxlength="20" autocomplete="off"><button class="x" data-a="delm" data-v="${m.id}" aria-label="Hapus ${ROLES[m.r]}">×</button></div>`).join('')}</div>${s.mem.length ? '<button style="width:100%;margin-top:12px" data-a="gaya">Atur gaya keluarga</button>' : ''}</div><div class="foot"><button class="go" data-a="fill">${s.items ? 'Simpan' : 'Isi rak saya'}</button></div>`,
 
@@ -138,7 +138,8 @@ ${buy().length ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(m
     if (!l.length) return kosong('Semua ditunda', 'Tidak ada yang perlu dibeli sekarang.');
     return `<div class="scr"><div class="ats"><div><h1>${left ? left + ' barang lagi' : 'Semua sudah masuk!'}</h1><p><span id="hs">${rp(sum(dn))}</span>${s.budget ? ' dari anggaran ' + rp(s.budget) : ' di keranjang'}</p></div><button id="hk" data-a="kalk">${KAL}Kalkulator</button></div>
 <div style="height:250px;overflow:hidden;display:flex"><div style="margin:auto;scale:.8">${basket([...dn].sort((a, b) => a.done - b.done), drop)}</div></div>
-<div class="list">${[...l.filter(i => !i.done), ...dn].map(i => `<div class="cr"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg><span>${esc(i.n)}${qt(i)}</span>${i.done ? '' : sp(i.ic)}</button>${i.done ? pin(i) : ''}</div>`).join('')}${dn.length ? `<button class="go" style="margin-top:18px" data-a="step" data-v="harga">${left ? 'Selesai belanja' : 'Selesai, lanjut isi harga'}</button>` : ''}</div></div>`;
+<div class="list">${[...l.filter(i => !i.done), ...dn].map(i => `<div class="cr"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg><span>${esc(i.n)}${qt(i)}</span>${i.done ? '' : sp(i.ic)}</button>${i.done ? pin(i) : ''}</div>`).join('')}</div></div>
+${dn.length ? `<div class="foot"><button class="go" data-a="step" data-v="harga">${left ? 'Selesai belanja' : 'Selesai, lanjut isi harga'}</button></div>` : ''}`;
   },
 
   harga: () => {
