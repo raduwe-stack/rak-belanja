@@ -1,4 +1,4 @@
-// Rak Belanja v1.1.2 - animasi versi 2D yang ringan: gambar vektor, tanpa pustaka 3D
+// Rak Belanja v1.1.3 - animasi versi 2D yang ringan: gambar vektor, tanpa pustaka 3D
 import { WARNA_RAMBUT, WARNA_KERUDUNG, KULIT, BAJU, BAJU_ASLI, kerudung } from './katalog.js';
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
 const campur = (c, d, f) => hex(rgb(c).map((v, i) => v + (rgb(d)[i] - v) * f)), gelap = (c, f = .2) => campur(c, '#2a1030', f), terang = (c, f = .3) => campur(c, '#ffffff', f);

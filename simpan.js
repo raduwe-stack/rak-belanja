@@ -1,4 +1,4 @@
-// Rak Belanja v1.1.2 - penyimpanan di memori HP (IndexedDB, cadangan localStorage)
+// Rak Belanja v1.1.3 - penyimpanan di memori HP (IndexedDB, cadangan localStorage)
 const NAMA = 'rak-belanja', KUNCI = 'data';
 let buka;
 const db = () => buka ||= new Promise((ok, gagal) => {

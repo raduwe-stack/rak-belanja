@@ -1,10 +1,11 @@
-// Rak Belanja v1.1.2 - layar dan alur aplikasi
+// Rak Belanja v1.1.3 - layar dan alur aplikasi
 import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_RAMBUT, WARNA_KERUDUNG, KULIT, BAJU, BAJU_ASLI, kerudung, bisaJenis, pilihan, rapikan, gayaAwal } from './katalog.js';
 import { baca, tulis, hapus } from './simpan.js';
 import { hitung, tekan, pecah } from './hitung.js';
+import { tenang, naik, catat, lanjut, gulir, geserTutup, bisaNyala, nyala, getar } from './gerak.js';
 
 // UJI 0 = versi resmi; di atas 0 = kiriman uji coba. Samakan dengan sw.js
-const VERSI = '1.1.2', UJI = 2;
+const VERSI = '1.1.3', UJI = 1;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -21,7 +22,7 @@ const hari = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()
 const tgl = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); };
 
 /* ---------- data ---------- */
-const fresh = () => ({ v: 1, rev: 0, step: 'wel', room: 'dapur', mem: [{ id: 'm1', r: 'I', n: '', t: gayaAwal('I') }], items: null, kat: [], budget: 0, seq: 1, toko: [''], hist: [], cadang: '', calm: false, awal: 'keluarga', mutu: 'auto', tawar: false, buka: '' });
+const fresh = () => ({ v: 1, rev: 0, step: 'wel', room: 'dapur', mem: [{ id: 'm1', r: 'I', n: '', t: gayaAwal('I') }], items: null, kat: [], budget: 0, seq: 1, toko: [''], hist: [], cadang: '', calm: false, nyala: true, awal: 'keluarga', mutu: 'auto', tawar: false, buka: '' });
 let s = fresh();
 
 // Memeriksa data dari memori HP atau file cadangan. Yang tidak dikenali dibuang.
@@ -41,7 +42,7 @@ function bersih(o) {
   })) : null;
   const hist = Array.isArray(o.hist) ? o.hist.filter(h => h && day(h.d) && Array.isArray(h.i)).slice(-36).map(h => ({ d: h.d, i: h.i.filter(x => Array.isArray(x) && typeof x[0] === 'string').slice(0, 600).map(x => [x[0].slice(0, 24), nil(x[1]), jml(x[2] ?? 1) || 1, SATUAN.includes(x[3]) ? x[3] : 'pcs', ...(Number.isFinite(x[4]) ? [Math.min(ang(x[4]), 8)] : [])]), ...(Array.isArray(h.t) ? { t: h.t.slice(0, 9).map(n => str(n, 24)) } : {}) })) : [];
   return { ...fresh(), rev: Number.isFinite(o.rev) ? o.rev : 0, step: items ? (['mem', 'cek', 'atur', 'toko', 'harga', 'lain'].includes(o.step) ? o.step : 'cek') : o.step === 'mem' ? 'mem' : 'wel',
-    room: adaR(o.room) ? o.room : 'dapur', mem, items, kat, toko, budget: ang(o.budget), seq: Math.max(ang(o.seq, 1), ...mem.map(m => +m.id.slice(1)), ...kat.map(k => +k.id.slice(1))), hist, cadang: day(o.cadang) || '', calm: !!o.calm, awal: ['keluarga', 'rak', 'mati'].includes(o.awal) ? o.awal : 'keluarga', mutu: ['auto', '2d', '3d'].includes(o.mutu) ? o.mutu : 'auto', tawar: !!o.tawar, buka: day(o.buka) || '' };
+    room: adaR(o.room) ? o.room : 'dapur', mem, items, kat, toko, budget: ang(o.budget), seq: Math.max(ang(o.seq, 1), ...mem.map(m => +m.id.slice(1)), ...kat.map(k => +k.id.slice(1))), hist, cadang: day(o.cadang) || '', calm: !!o.calm, nyala: o.nyala !== false, awal: ['keluarga', 'rak', 'mati'].includes(o.awal) ? o.awal : 'keluarga', mutu: ['auto', '2d', '3d'].includes(o.mutu) ? o.mutu : 'auto', tawar: !!o.tawar, buka: day(o.buka) || '' };
 }
 let antre = Promise.resolve(), gagalSimpan = false;
 function save() {
@@ -93,13 +94,15 @@ const pasang = () => terpasang() ? '' : ios
   : `<div class="card"><h2>Pasang di HP</h2><p>Di Chrome, buka menu titik tiga, lalu pilih <b>Tambahkan ke layar utama</b>.</p></div>`;
 
 /* ---------- potongan tampilan ---------- */
-let spin = null, drop = null, last = '';
+let spin = null, drop = null, last = '', langkahL = '';
 const sp = (i, c = '') => `<i class="sp ${c}" style="background-image:url(ikon/${esc(i)}.webp)"></i>`;
 const KAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3.5"/><path d="M8 7h8M8.2 12h.01M12 12h.01M15.8 12h.01M8.2 16.5h.01M12 16.5h.01M15.8 16.5h.01"/></svg>';
 const pin = i => `<div class="pw"><button class="kl" id="h-${i.id}" data-a="kalk" data-v="${i.id}" aria-label="Hitung harga ${esc(i.n)}">${KAL}</button><input class="pi" id="p-${i.id}" data-p="${i.id}" inputmode="numeric" maxlength="11" autocomplete="off" enterkeyhint="next" placeholder="Total" aria-label="Total harga ${esc(i.n + qt(i))}" value="${i.p ? id3(tot(i)) : ''}"></div>`;
-const nav = () => `<nav>${[['cek', 'Cek'], ['atur', 'Atur'], ['toko', 'Belanja'], ['lain', 'Lainnya']].map(([k, t]) => `<button id="n-${k}" data-a="step" data-v="${k}" aria-pressed="${s.step === k || (k === 'toko' && s.step === 'harga')}">${t}</button>`).join('')}</nav>`;
+const URUT = ['cek', 'atur', 'toko', 'harga', 'lain'], NAV = { cek: 0, atur: 1, toko: 2, harga: 2, lain: 3 };
+const lencana = () => { const n = buy().filter(i => !i.done).length; return n ? `<small class="ln" aria-label=", ${n} barang belum dibeli">${n > 99 ? '99+' : n}</small>` : ''; };
+const nav = () => `<nav><i class="nv" data-v="${NAV[s.step]}"></i>${[['cek', 'Cek'], ['atur', 'Atur'], ['toko', 'Belanja'], ['lain', 'Lainnya']].map(([k, t]) => `<button id="n-${k}" data-a="step" data-v="${k}" aria-pressed="${s.step === k || (k === 'toko' && s.step === 'harga')}">${t}${k === 'toko' ? lencana() : ''}</button>`).join('')}</nav>`;
 const POS = [[50, 22, -10], [122, 4, 4], [192, 22, 11], [84, 48, -14], [156, 46, 8], [210, 58, 14], [42, 60, -5], [120, 62, 0]];
-const basket = (l, anim) => `<div class="bk" aria-hidden="true"><img class="b" src="ikon/keranjang-belakang.webp" alt="">${l.slice(-8).map((i, k) => `<div class="${anim === 'all' || anim === i.id ? 'drop' : ''}" style="left:${POS[k][0] - 14}px;top:${POS[k][1]}px;${anim === 'all' ? `animation-delay:${k * .12}s;animation-fill-mode:backwards` : ''}"><div style="rotate:${POS[k][2]}deg">${sp(i.ic || i)}</div></div>`).join('')}<img class="b" src="ikon/keranjang-depan.webp" alt=""></div>`;
+const basket = (l, anim) => `<div class="bk" aria-hidden="true"><img class="b" src="ikon/keranjang-belakang.webp" alt="">${l.slice(-8).map((i, k) => `<div class="${anim === 'all' ? 'drop' : anim === i.id ? 'jt' : ''}" style="left:${POS[k][0] - 14}px;top:${POS[k][1]}px;${anim === 'all' ? `animation-delay:${k * .12}s;animation-fill-mode:backwards` : ''}"><div style="rotate:${POS[k][2]}deg">${sp(i.ic || i)}</div></div>`).join('')}<img class="b" src="ikon/keranjang-depan.webp" alt=""></div>`;
 const kosong = (h, p) => `<div class="scr pad"><h1>${h}</h1><p>${p}</p><button class="go" style="margin-top:18px" data-a="step" data-v="cek">Buka rak</button></div>`;
 
 /* ---------- layar ---------- */
@@ -130,7 +133,7 @@ const V = {
     const kirimL = buy().filter(i => !i.done), msg = 'Daftar belanja:\n' + kirimL.map(i => '- ' + i.n + qt(i)).join('\n');
     return `<div class="scr pad"><h1>Beli atau tunda?</h1><p>Ketuk barang yang bisa ditunda. Isi harga yang kamu ingat saja.</p>
 <div class="struk" ${spin === 'x' ? 'style="animation:none"' : ''}>${[[1, 'Wajib'], [0, 'Bisa ditunda']].map(([k, h]) => { const x = l.filter(i => i.w === k); return x.length ? `<h2>${h}</h2>${x.map(row).join('')}` : ''; }).join('')}
-<div class="tot"><div><label for="bg">Anggaran</label><input id="bg" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="Rp" value="${s.budget ? id3(s.budget) : ''}"></div><div style="margin-top:6px"><span>Perkiraan</span><b>${rp(sum(buy()))}</b></div></div>
+<div class="tot"><div><label for="bg">Anggaran</label><input id="bg" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="Rp" value="${s.budget ? id3(s.budget) : ''}"></div><div style="margin-top:6px"><span>Perkiraan</span><b id="pk" data-n="${sum(buy())}">${rp(sum(buy()))}</b></div></div>
 <p class="miss">${vd[2]}</p><div id="ver" class="${vd[1]}">${vd[0]}</div></div><div class="zig"></div>
 ${g.length ? `<div class="who"><h2>Untuk siapa</h2>${g.map(([w, v]) => { const o = who(w); return `<div><p><span>${esc(o.n)}</span><span>${rp(v)}</span></p><i style="width:${v / mx * 100}%;background:${o.c}"></i></div>`; }).join('')}</div>` : ''}
 ${kirimL.length ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Kirim daftar lewat WhatsApp</a>` : ''}</div>
@@ -141,18 +144,20 @@ ${kirimL.length ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(
     const l = buy(), k = kini(), dn = l.filter(i => i.done && i.t === k), dulu = l.filter(i => i.done && i.t < k), sisa = l.filter(i => !i.done), left = sisa.length;
     if (!need().length) return kosong('Belum ada daftar', 'Tandai dulu barang yang habis di Cek.');
     if (!l.length) return kosong('Semua ditunda', 'Tidak ada yang perlu dibeli sekarang.');
-    const baris = i => `<div class="cr"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg><span>${esc(i.n)}${qt(i)}</span>${i.done ? '' : sp(i.ic)}</button>${i.done ? pin(i) : ''}</div>`;
+    const baris = i => `<div class="cr${drop === i.id ? ' br' : ''}"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11" pathLength="1"/></svg><span><u>${esc(i.n)}${qt(i)}</u></span>${i.done ? '' : sp(i.ic)}</button>${i.done ? pin(i) : ''}</div>`;
     const angg = s.budget ? ' dari anggaran ' + rp(s.budget) : '';
-    return `<div class="scr"><div class="ats"><h1>${left ? left + ' barang lagi' : 'Semua sudah masuk!'}</h1><button id="hk" data-a="kalk">${KAL}Kalkulator</button><p>${dulu.length ? `${esc(namaT(k))}: <span id="hs">${rp(sum(dn))}</span><br>Semua toko: <span id="ha">${rp(sum(dn) + sum(dulu))}</span>${angg}` : `<span id="hs">${rp(sum(dn))}</span>${angg || ' di keranjang'}`}</p></div>
-<div style="height:250px;overflow:hidden;display:flex"><div style="margin:auto;scale:.8">${basket([...dn].sort((a, b) => a.done - b.done), drop)}</div></div>
-<div class="list">${[...sisa, ...dn].map(baris).join('')}${bagi(dulu).map(([t, x]) => `<button class="lt" id="lt-${t}" data-a="lipat" data-v="${t}" aria-expanded="${buka.has(t)}"><span>${esc(namaT(t))}<small>${x.length} barang</small></span><b id="st-${t}">${rp(sum(x))}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${buka.has(t) ? x.map(baris).join('') : ''}`).join('')}</div></div>
+    const semua = l.length, dapat = semua - left, n = (id, v) => `<span id="${id}" data-n="${v}">${rp(v)}</span>`;
+    return `<div class="tkh"><div class="ats"><div class="mk" aria-hidden="true"><img src="ikon/keranjang-belakang.webp" alt=""><img src="ikon/keranjang-depan.webp" alt=""></div><h1>${left ? left + ' barang lagi' : 'Semua sudah masuk!'}</h1><button id="hk" data-a="kalk" aria-label="Kalkulator">${KAL}<span>Kalkulator</span></button><p>${dulu.length ? `${esc(namaT(k))}: ${n('hs', sum(dn))}<br>Semua toko: ${n('ha', sum(dn) + sum(dulu))}${angg}` : `${n('hs', sum(dn))}${angg || ' di keranjang'}`}</p></div>
+<div class="pgb"><div class="pg" role="progressbar" aria-label="Barang yang sudah dapat" aria-valuemin="0" aria-valuemax="${semua}" aria-valuenow="${dapat}"><i data-v="${dapat / semua}"></i></div><small>${dapat} dari ${semua}</small></div></div>
+<div class="scr"><div class="kj"><div>${basket([...dn].sort((a, b) => a.done - b.done), drop)}</div></div>
+<div class="list">${[...sisa, ...dn].map(baris).join('')}${bagi(dulu).map(([t, x]) => `<button class="lt" id="lt-${t}" data-a="lipat" data-v="${t}" aria-expanded="${buka.has(t)}"><span>${esc(namaT(t))}<small>${x.length} barang</small></span><b id="st-${t}" data-n="${sum(x)}">${rp(sum(x))}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${buka.has(t) ? x.map(baris).join('') : ''}`).join('')}</div></div>
 ${dn.length || dulu.length ? `<div class="foot"><button class="go" id="us" data-a="usai">${left ? 'Selesai belanja' : 'Selesai, lanjut isi harga'}</button></div>` : ''}`;
   },
 
   harga: () => {
     const l = buy().filter(i => i.done), g = bagi(l), banyak = g.length > 1; if (!l.length) return V.toko();
     return `<div class="scr pad"><h1>Isi harga dari struk</h1><p>Ketik total yang dibayar untuk tiap barang. Yang tidak tahu boleh dilewati, dan bulan depan harga ini muncul otomatis.</p>
-<div class="struk" style="padding-top:8px">${g.map(([t, x]) => `${banyak ? `<div class="nt"><input id="nt-${t}" data-t="${t}" value="${esc(s.toko[t])}" placeholder="Toko ${t + 1}" aria-label="Nama toko ${t + 1}" maxlength="24" autocomplete="off"><b id="st-${t}">${rp(sum(x))}</b></div>` : ''}${x.map(i => `<div class="r">${sp(i.ic)}<span>${esc(i.n)}${qt(i)}<small id="d-${i.id}">${diff(i)}</small></span>${pin(i)}</div>`).join('')}`).join('')}<div class="tot"><div><span>Total ${banyak ? 'semua toko' : 'belanja'}</span><b id="ha">${rp(sum(l))}</b></div></div><div style="height:18px"></div></div><div class="zig"></div></div>
+<div class="struk" style="padding-top:8px">${g.map(([t, x]) => `${banyak ? `<div class="nt"><input id="nt-${t}" data-t="${t}" value="${esc(s.toko[t])}" placeholder="Toko ${t + 1}" aria-label="Nama toko ${t + 1}" maxlength="24" autocomplete="off"><b id="st-${t}" data-n="${sum(x)}">${rp(sum(x))}</b></div>` : ''}${x.map(i => `<div class="r">${sp(i.ic)}<span>${esc(i.n)}${qt(i)}<small id="d-${i.id}">${diff(i)}</small></span>${pin(i)}</div>`).join('')}`).join('')}<div class="tot"><div><span>Total ${banyak ? 'semua toko' : 'belanja'}</span><b id="ha" data-n="${sum(l)}">${rp(sum(l))}</b></div></div><div style="height:18px"></div></div><div class="zig"></div></div>
 <div class="foot"><button class="go" data-a="fin">Simpan, mulai bulan baru</button></div>`;
   },
 
@@ -162,7 +167,7 @@ ${dn.length || dulu.length ? `<div class="foot"><button class="go" id="us" data-
 <div class="card"><h2>Keluarga</h2><p>${s.mem.map(m => esc(who(m.id).n)).join(', ') || 'Belum ada anggota'}</p><button data-a="step" data-v="mem">Ubah anggota keluarga</button></div>
 <div class="card"><h2>Cadangan data</h2><p>${s.cadang ? 'Terakhir dicadangkan ' + tgl(s.cadang) + '.' : 'Belum pernah dicadangkan.'} Data hanya ada di HP ini, jadi simpan salinannya untuk ganti HP.</p><button class="go" data-a="kirim">Kirim ke WhatsApp atau Drive</button><button data-a="unduh">Simpan file di HP</button><button data-a="pulih">Pulihkan dari file</button></div>
 <div class="card"><h2>Tampilan awal</h2><label>Saat aplikasi dibuka<select id="aw">${[['keluarga', 'Keluarga'], ['rak', 'Rak terisi'], ['mati', 'Tanpa animasi']].map(([k, t]) => `<option value="${k}" ${s.awal === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label style="display:block;margin-top:12px">Kualitas animasi<select id="mu">${[['auto', 'Otomatis'], ['2d', '2D, ringan untuk semua HP'], ['3d', '3D, untuk HP yang kuat']].map(([k, t]) => `<option value="${k}" ${s.mutu === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${s.awal === 'mati' ? '' : '<button data-a="lihat">Lihat animasinya</button>'}<button data-a="gaya">Atur gaya keluarga</button></div>
-<div class="card"><label class="sw"><span>Kurangi efek dan animasi</span><input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>${x ? `<button data-a="balik">Munculkan lagi ${x} barang yang dihapus</button>` : ''}</div>
+<div class="card"><label class="sw"><span>Kurangi efek dan animasi</span><input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>${bisaNyala ? `<label class="sw"><span>Layar tetap menyala saat belanja</span><input type="checkbox" id="ny" ${s.nyala ? 'checked' : ''}></label>` : ''}${x ? `<button data-a="balik">Munculkan lagi ${x} barang yang dihapus</button>` : ''}</div>
 <div class="card"><h2>Privasi</h2><p>Aplikasi ini tidak mengirim data ke mana pun. Tidak ada login, iklan, atau pelacak.</p><button class="del" data-a="kosongkan">Hapus semua data</button></div>
 <div class="vr"><img src="merek/logo-vrata-coklat.svg" alt="VRATA">Rak Belanja versi ${VERSI}${UJI ? ` (uji ${UJI})` : ''}<br>Dibuat oleh VRATA</div></div>`;
   }
@@ -174,10 +179,13 @@ function draw(simpan = true) {
   const w = s.step === 'cek' ? ruang().find(k => k.id === s.room).c : WALL[s.step] || '#ffe08a';
   document.body.style.setProperty('--wall', w); document.querySelector('meta[name=theme-color]').content = w;
   document.documentElement.classList.toggle('calm', s.calm);
+  const dari = URUT.indexOf(langkahL), arah = dari < 0 ? 0 : Math.sign(URUT.indexOf(s.step) - dari); langkahL = s.step;
+  catat(app, drop); if (!same) app.classList.remove('kc');
   app.innerHTML = V[s.step]() + (s.items && s.step !== 'wel' && s.step !== 'mem' ? nav() : '');
   if (same) app.querySelector('.scr').scrollTop = y;
   if ($('tabs')) { $('tabs').scrollLeft = x; if (!same) $('t-' + s.room)?.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   if (f) $(f)?.focus({ preventScroll: true });
+  gulir(app); lanjut(app, { sama: same, arah }); nyala(s.step === 'toko' && s.nyala);
   spin = drop = null; if (simpan) save();
 }
 function party() {
@@ -326,7 +334,6 @@ $('kx').onclick = async () => {
 
 /* ---------- tampilan awal ---------- */
 const CONTOH = [['I', 0, 0], ['S', 0, 1], ['A', 0, 0], ['B', 0, 0]].map(([r, a, b], i) => ({ id: 'c' + i, r, t: gayaAwal(r, [a, b]) }));
-const tenang = () => s.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const tunggu = ms => new Promise(ok => setTimeout(ok, ms));
 function sapa() {
   const j = new Date().getHours(), w = j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam', ibu = s.mem.find(m => m.r === 'I');
@@ -417,7 +424,7 @@ const A = {
   kurang: v => { const i = brg(v); i.q = Math.max(langkah(i.u), jml(i.q - langkah(i.u))); spin = 'x'; },
   tambah: v => { const i = brg(v); i.q = jml(i.q + langkah(i.u)); spin = 'x'; },
   later: v => { const i = brg(v); i.later = !i.later; i.done = 0; spin = 'x'; },
-  done: v => { tutupUrung(); const i = brg(v); if (!s.items.some(x => x.done)) s.toko = ['']; i.done = i.done ? 0 : Date.now(); if (i.done) { i.t = kini(); drop = v; if (buy().every(x => x.done)) party(); } },
+  done: v => { tutupUrung(); const i = brg(v); if (!s.items.some(x => x.done)) s.toko = ['']; i.done = i.done ? 0 : Date.now(); if (i.done) { i.t = kini(); drop = v; const beres = buy().every(x => x.done); getar(beres ? [18, 70, 30] : 18); if (beres) party(); } },
   lipat: v => { if (!buka.delete(+v)) buka.add(+v); },
   balik: () => { for (const i of s.items) i.del = false; bar('Barang sudah dimunculkan lagi.'); },
   fin: () => {
@@ -447,13 +454,14 @@ app.oninput = e => {
   if (t.dataset.t) { s.toko[+t.dataset.t] = t.value; save(); }
   if (t.id === 'bg') { s.budget = num(t.value); save(); const v = verd(); $('ver').className = v[1]; $('ver').textContent = v[0]; }
   if (t.dataset.p) { const i = brg(t.dataset.p); setTot(i, num(t.value)); save(); const l = buy().filter(x => x.done);
-    if ($('hs')) $('hs').textContent = rp(sum(l.filter(x => x.t === kini()))); if ($('ha')) $('ha').textContent = rp(sum(l)); if ($('st-' + i.t)) $('st-' + i.t).textContent = rp(sum(l.filter(x => x.t === i.t))); if ($('d-' + i.id)) $('d-' + i.id).textContent = diff(i); }
+    if ($('hs')) naik($('hs'), sum(l.filter(x => x.t === kini()))); if ($('ha')) naik($('ha'), sum(l)); if ($('st-' + i.t)) naik($('st-' + i.t), sum(l.filter(x => x.t === i.t))); if ($('d-' + i.id)) $('d-' + i.id).textContent = diff(i); }
 };
 app.onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.p) { const l = [...app.querySelectorAll('.pi')], n = l[l.indexOf(e.target) + 1]; if (n) n.focus(); else e.target.blur(); } };
 app.onchange = e => {
   const t = e.target; if (t.dataset.p || t.id === 'bg') { const p = num(t.value); t.value = p ? id3(p) : ''; }
   if (t.id === 'aw') { s.awal = t.value; draw(); }
   if (t.id === 'mu') { s.mutu = t.value; draw(); }
+  if (t.id === 'ny') { s.nyala = t.checked; draw(); }
   if (t.id === 'calm') { s.calm = t.checked; draw(); }
 };
 addEventListener('popstate', e => { const v = e.state?.step; if (!v || !V[v] || (!s.items && !['wel', 'mem'].includes(v)) || (s.items && v === 'wel')) return;
@@ -463,9 +471,15 @@ addEventListener('popstate', e => { const v = e.state?.step; if (!v || !V[v] || 
   s.step = v; if (s.room === 'anak' && s.items && !live().some(i => i.rm === 'anak')) s.room = 'dapur'; draw(); });
 // Bila aplikasi terbuka di dua jendela, pakai data yang paling baru
 document.addEventListener('visibilitychange', async () => {
+  nyala(s.step === 'toko' && s.nyala);
   if (document.hidden) return; await antre; const d = bersih(await baca().catch(() => null));
   if (d && d.rev > s.rev && !document.querySelector('dialog[open]')) { s = d; last = ''; draw(false); }
 });
+
+/* ---------- gerakan ---------- */
+app.addEventListener('scroll', e => { if (e.target.classList?.contains('scr')) gulir(app); }, { capture: true, passive: true });
+for (const d of document.querySelectorAll('dialog')) geserTutup(d, { arah: 'bawah', tutup: () => d.close(), boleh: t => !t.closest('input,select,#ik') });
+geserTutup($('bar'), { arah: 'atas', tutup: () => { $('bar').hidden = true; urungT = false; } });
 
 /* ---------- mulai ---------- */
 s = bersih(await baca().catch(() => null)) || s;
