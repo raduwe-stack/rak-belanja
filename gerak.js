@@ -42,7 +42,7 @@ export function lanjut(app, { sama, arah }) {
 function geserLebar(el, nama, pakai) {
   if (!el) { lama[nama] = null; return; }
   const v = el.dataset.v, dulu = lama[nama]; lama[nama] = v;
-  if (pakai && dulu !== null && dulu !== v && !tenang()) { el.style.setProperty('--v', dulu); el.getBoundingClientRect(); }
+  if (pakai && dulu !== null && dulu !== v && !tenang()) { el.style.transition = 'none'; el.style.setProperty('--v', dulu); el.getBoundingClientRect(); el.style.transition = ''; }
   el.style.setProperty('--v', v);
 }
 // Ikon melayang dari barisnya ke keranjang. Kalau keranjang sudah tergulir, tujuannya keranjang kecil di atas.
