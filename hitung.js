@@ -1,4 +1,4 @@
-// Rak Belanja v1.1.3 - penghitung untuk kalkulator, tanpa eval
+// Rak Belanja v1.1.4 - penghitung untuk kalkulator, tanpa eval
 // Kali dan bagi didahulukan. Persen setelah + atau - dihitung dari jumlah sebelumnya, seperti kalkulator HP:
 // 20000-10% = 18000, dan 100000-50%-20% = 40000. "hemat" adalah total potongan dari semua -x%.
 const TANDA = /[+\-*/]/;

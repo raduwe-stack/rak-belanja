@@ -1,11 +1,11 @@
-// Rak Belanja v1.1.3 - layar dan alur aplikasi
+// Rak Belanja v1.1.4 - layar dan alur aplikasi
 import { CAT, EXTRA, ROOMS, ROLES, COL, WARNA, SATUAN, UKURAN, NAMA_GAYA, WARNA_RAMBUT, WARNA_KERUDUNG, KULIT, BAJU, BAJU_ASLI, kerudung, bisaJenis, pilihan, rapikan, gayaAwal } from './katalog.js';
 import { baca, tulis, hapus } from './simpan.js';
 import { hitung, tekan, pecah } from './hitung.js';
 import { tenang, naik, catat, lanjut, gulir, geserTutup, bisaNyala, nyala, getar } from './gerak.js';
 
 // UJI 0 = versi resmi; di atas 0 = kiriman uji coba. Samakan dengan sw.js
-const VERSI = '1.1.3', UJI = 0;
+const VERSI = '1.1.4', UJI = 0;
 const $ = i => document.getElementById(i), app = $('app');
 const IK = [['lain', 'Kardus', '']].concat(EXTRA, CAT.map(c => [c[0], c[1], c[1] + ' ' + c[5]]));
 const IKSET = new Set(IK.map(k => k[0]));
@@ -57,6 +57,8 @@ const live = () => (s.items || []).filter(i => !i.del && !i.hid), need = () => l
 const tot = i => Math.round(i.p * i.q), setTot = (i, t) => { i.p = t / i.q; };
 const ruang = () => [...Object.entries(ROOMS).map(([id, [n, c]]) => ({ id, n, c })), ...s.kat];
 const sum = l => l.reduce((a, i) => a + tot(i), 0), noP = l => l.filter(i => !i.p).length, qt = i => i.u === 'pcs' ? (i.q === 1 ? '' : ' ×' + ang3(i.q)) : ` ${ang3(i.q)} ${i.u}`;
+// Tombol kecil untuk memindahkan barang ke toko lain, hanya ada kalau belanja di lebih dari satu toko
+const gnt = i => s.toko.length > 1 && i.done ? `<button class="gt" id="g-${i.id}" data-a="pindah" data-v="${i.id}" aria-label="${esc(i.n)} dibeli di ${esc(namaT(i.t))}, ganti toko">${esc(namaT(i.t))} · <u>ganti</u></button>` : '';
 const mrk = i => i.b ? `<small class="mr">${esc(i.b)}</small>` : '';
 const diff = i => { const d = i.last && i.p ? Math.round(i.p - i.last) : 0; return d ? (d > 0 ? 'naik ' : 'turun ') + rp(d) + (i.u === 'pcs' && i.q === 1 ? '' : ' per ' + i.u) : ''; };
 const langkah = u => u === 'liter' || u === 'kg' ? .5 : u === 'ml' || u === 'gram' ? 100 : 1;
@@ -145,7 +147,7 @@ ${kirimL.length ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(
     const l = buy(), k = kini(), dn = l.filter(i => i.done && i.t === k), dulu = l.filter(i => i.done && i.t < k), sisa = l.filter(i => !i.done), left = sisa.length;
     if (!need().length) return kosong('Belum ada daftar', 'Tandai dulu barang yang habis di Cek.');
     if (!l.length) return kosong('Semua ditunda', 'Tidak ada yang perlu dibeli sekarang.');
-    const baris = i => `<div class="cr${drop === i.id ? ' br' : ''}"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11" pathLength="1"/></svg><span><u>${esc(i.n)}${qt(i)}</u>${mrk(i)}</span>${i.done ? '' : sp(i.ic)}</button>${i.done ? pin(i) : ''}</div>`;
+    const baris = i => `<div class="cr${drop === i.id ? ' br' : ''}"><div class="kt"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11" pathLength="1"/></svg><span><u>${esc(i.n)}${qt(i)}</u>${mrk(i)}</span>${i.done ? '' : sp(i.ic)}</button>${gnt(i)}</div>${i.done ? pin(i) : ''}</div>`;
     const angg = s.budget ? ' dari anggaran ' + rp(s.budget) : '';
     const semua = l.length, dapat = semua - left, n = (id, v) => `<span id="${id}" data-n="${v}">${rp(v)}</span>`;
     return `<div class="tkh"><div class="ats"><div class="mk" aria-hidden="true"><img src="ikon/keranjang-belakang.webp" alt=""><img src="ikon/keranjang-depan.webp" alt=""></div><h1>${left ? left + ' barang lagi' : 'Semua sudah masuk!'}</h1><button id="hk" data-a="kalk" aria-label="Kalkulator">${KAL}<span>Kalkulator</span></button><p>${dulu.length ? `${esc(namaT(k))}: ${n('hs', sum(dn))}<br>Semua toko: ${n('ha', sum(dn) + sum(dulu))}${angg}` : `${n('hs', sum(dn))}${angg || ' di keranjang'}`}</p></div>
@@ -158,7 +160,7 @@ ${dn.length || dulu.length ? `<div class="foot"><button class="go" id="us" data-
   harga: () => {
     const l = buy().filter(i => i.done), g = bagi(l), banyak = g.length > 1; if (!l.length) return V.toko();
     return `<div class="scr pad"><h1>Isi harga dari struk</h1><p>Ketik total yang dibayar untuk tiap barang. Yang tidak tahu boleh dilewati, dan bulan depan harga ini muncul otomatis.</p>
-<div class="struk" style="padding-top:8px">${g.map(([t, x]) => `${banyak ? `<div class="nt"><input id="nt-${t}" data-t="${t}" value="${esc(s.toko[t])}" placeholder="Toko ${t + 1}" aria-label="Nama toko ${t + 1}" maxlength="24" autocomplete="off"><b id="st-${t}" data-n="${sum(x)}">${rp(sum(x))}</b></div>` : ''}${x.map(i => `<div class="r">${sp(i.ic)}<span>${esc(i.n)}${qt(i)}${mrk(i)}<small id="d-${i.id}">${diff(i)}</small></span>${pin(i)}</div>`).join('')}`).join('')}<div class="tot"><div><span>Total ${banyak ? 'semua toko' : 'belanja'}</span><b id="ha" data-n="${sum(l)}">${rp(sum(l))}</b></div></div><div style="height:18px"></div></div><div class="zig"></div></div>
+<div class="struk" style="padding-top:8px">${g.map(([t, x]) => `${banyak ? `<div class="nt"><input id="nt-${t}" data-t="${t}" value="${esc(s.toko[t])}" placeholder="Toko ${t + 1}" aria-label="Nama toko ${t + 1}" maxlength="24" autocomplete="off"><b id="st-${t}" data-n="${sum(x)}">${rp(sum(x))}</b></div>` : ''}${x.map(i => `<div class="r">${sp(i.ic)}<span>${esc(i.n)}${qt(i)}${mrk(i)}<small id="d-${i.id}">${diff(i)}</small>${gnt(i)}</span>${pin(i)}</div>`).join('')}`).join('')}<div class="tot"><div><span>Total ${banyak ? 'semua toko' : 'belanja'}</span><b id="ha" data-n="${sum(l)}">${rp(sum(l))}</b></div></div><div style="height:18px"></div></div><div class="zig"></div></div>
 <div class="foot"><button class="go" data-a="fin">Simpan, mulai bulan baru</button></div>`;
   },
 
@@ -305,11 +307,31 @@ $('hp').onclick = () => { const n = Math.round(hitung(ht).hasil); $('hd').close(
 $('dh').innerHTML = KAL; $('dh').onclick = () => kalk('Total harga ' + ($('dn').value.trim() || 'barang'), num($('dp').value), n => { $('dp').value = id3(n); ubahH = true; perSat(); });
 
 /* ---------- pindah toko ---------- */
-function tdlg() {
-  const l = buy(), sisa = l.filter(i => !i.done).map(i => i.n), k = kini(), ada = l.some(i => i.done && i.t === k);
-  $('tdt').textContent = sisa.length + ' barang belum dapat'; $('tdi').textContent = sisa.slice(0, 4).join(', ') + (sisa.length > 4 ? `, dan ${sisa.length - 4} lainnya.` : '.');
-  $('tdl').hidden = $('tdp').hidden = !ada || k >= 8; $('tdn').value = s.toko[k]; $('tdn').placeholder = 'Toko ' + (k + 1); $('td').showModal();
+// Daftar yang belum dapat bisa dicentang di sini, untuk barang yang sudah masuk keranjang tetapi lupa dicentang
+let sisaT = [];
+function tdlg() { sisaT = buy().filter(i => !i.done).map(i => i.id); $('tdn').value = s.toko[kini()]; isiT(); $('td').showModal(); $('tdk').scrollTop = 0; }
+function isiT() {
+  const l = buy(), n = l.filter(i => !i.done).length, k = kini(), ada = l.some(i => i.done && i.t === k);
+  $('tdt').textContent = n ? n + ' barang belum dapat' : 'Semua sudah dapat';
+  $('tdk').innerHTML = sisaT.map(brg).filter(Boolean).map(i => `<button type="button" class="ck" role="checkbox" id="x-${i.id}" data-x="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11" pathLength="1"/></svg><span><u>${esc(i.n)}${qt(i)}</u>${mrk(i)}</span>${sp(i.ic)}</button>`).join('');
+  $('tdl').hidden = !ada; $('tdp').hidden = !n || !ada || k >= 8; $('tdn').placeholder = 'Toko ' + (k + 1); $('tds').textContent = n ? 'Selesai belanja' : 'Lanjut isi harga'; $('tds').classList.toggle('go', $('tdp').hidden);
 }
+$('tdk').onclick = e => {
+  const b = e.target.closest('[data-x]'); if (!b) return; const i = brg(b.dataset.x), nama = $('tdn').value;
+  if (!s.items.some(x => x.done)) s.toko = ['']; i.done = i.done ? 0 : Date.now(); if (i.done) { i.t = kini(); getar(18); }
+  isiT(); $('tdn').value = nama; $('x-' + i.id)?.focus({ preventScroll: true }); draw();
+};
+// Memilih toko untuk barang yang terlanjur tercatat di toko lain
+let bp = null;
+function ptdlg(id) {
+  bp = id; const i = brg(id); $('ptt').textContent = i.n + qt(i) + ' dibeli di mana?';
+  $('ptk').innerHTML = s.toko.map((_, t) => `<button type="button" role="radio" data-t="${t}" aria-checked="${t === i.t}">${esc(namaT(t))}</button>`).join(''); $('pt').showModal();
+}
+$('ptk').onclick = e => {
+  const b = e.target.closest('[data-t]'); if (!b) return; const i = brg(bp), t = +b.dataset.t, beda = t !== i.t; $('pt').close(); if (!beda) return;
+  i.t = t; draw(); bar(`${i.n} dipindah ke ${namaT(t)}.`);
+};
+$('ptc').onclick = () => $('pt').close();
 const namai = () => { if (!$('tdl').hidden) s.toko[kini()] = $('tdn').value.trim(); $('td').close(); };
 $('tdp').onclick = () => {
   namai(); const lama = namaT(kini()); s.toko.push(''); last = ''; draw();
@@ -445,6 +467,7 @@ const A = {
 };
 // Aksi yang tidak langsung menggambar ulang layar
 const B = {
+  pindah: v => ptdlg(v),
   usai: () => { if (buy().some(i => !i.done)) tdlg(); else { ke('harga'); draw(); } },
   kalk: v => { const i = v && brg(v); if (i) kalk('Total harga ' + i.n + qt(i), i.p ? tot(i) : 0, n => { setTot(i, n); draw(); }); else kalk('Kalkulator', 0, null); },
   lihat: () => pembuka(s.awal, { paksa: true }), gaya: aturGaya,
@@ -486,7 +509,7 @@ document.addEventListener('visibilitychange', async () => {
 
 /* ---------- gerakan ---------- */
 app.addEventListener('scroll', e => { if (e.target.classList?.contains('scr')) gulir(app); }, { capture: true, passive: true });
-for (const d of document.querySelectorAll('dialog')) geserTutup(d, { arah: 'bawah', tutup: () => d.close(), boleh: t => !t.closest('input,select,#ik') });
+for (const d of document.querySelectorAll('dialog')) geserTutup(d, { arah: 'bawah', tutup: () => d.close(), boleh: t => !t.closest('input,select,#ik,#tdk') });
 geserTutup($('bar'), { arah: 'atas', tutup: () => { $('bar').hidden = true; urungT = false; } });
 
 /* ---------- mulai ---------- */

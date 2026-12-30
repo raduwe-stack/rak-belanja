@@ -1,4 +1,4 @@
-// Rak Belanja v1.1.3 - gerakan halus. Semuanya berhenti saat "Kurangi efek" dinyalakan atau HP meminta gerakan dikurangi.
+// Rak Belanja v1.1.4 - gerakan halus. Semuanya berhenti saat "Kurangi efek" dinyalakan atau HP meminta gerakan dikurangi.
 export const tenang = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
 
@@ -20,7 +20,7 @@ export function naik(el, tuju, dari = angka.get(el.id)) {
 let lama = { posisi: new Map(), ikon: null, bar: null, nav: null };
 // Dipanggil sebelum layar digambar ulang: mencatat letak baris dan ikon yang baru dicentang
 export function catat(app, id) {
-  const posisi = new Map(); for (const c of app.querySelectorAll('.cr')) posisi.set(c.firstElementChild.id, c.getBoundingClientRect().top);
+  const posisi = new Map(); for (const c of app.querySelectorAll('.cr')) posisi.set(c.querySelector('.ck').id, c.getBoundingClientRect().top);
   const sp = id && document.getElementById('c-' + id)?.querySelector('.sp');
   lama = { ...lama, posisi, ikon: sp ? { r: sp.getBoundingClientRect(), bg: sp.style.backgroundImage } : null };
 }
@@ -33,7 +33,7 @@ export function lanjut(app, { sama, arah }) {
   if (diam || !sama) { lama.ikon = null; return; }
   const h = innerHeight;
   for (const c of app.querySelectorAll('.cr')) {
-    const y0 = lama.posisi.get(c.firstElementChild.id), y1 = c.getBoundingClientRect().top, d = y0 - y1;
+    const y0 = lama.posisi.get(c.querySelector('.ck').id), y1 = c.getBoundingClientRect().top, d = y0 - y1;
     if (y0 === undefined || Math.abs(d) < 2 || (Math.min(y0, y1) > h || Math.max(y0, y1) < 0)) continue;
     c.animate([{ transform: `translateY(${Math.max(-h, Math.min(h, d))}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
