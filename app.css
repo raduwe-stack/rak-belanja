@@ -101,6 +101,7 @@ dialog:has(.bt){padding-bottom:0;scroll-padding-bottom:96px}.bt{display:flex;gap
 #app{overflow-x:clip}.kn>:not(nav,.foot){animation:kanan .24s cubic-bezier(.2,.8,.2,1)}.kr>:not(nav,.foot){animation:kiri .24s cubic-bezier(.2,.8,.2,1)}@keyframes kanan{from{transform:translateX(26%);opacity:0}}@keyframes kiri{from{transform:translateX(-26%);opacity:0}}
 #bar{transition:transform .2s;touch-action:none}
 @media(max-height:690px){.kj{height:138px}.kj>div{scale:.45;bottom:-18px}}@media(max-height:480px){.kj{display:none}}
+.mr{font-size:14px;font-weight:400;color:var(--dim);overflow-wrap:anywhere}.ck .mr,.r .mr{display:block}.lb .mr{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* lainnya */
 .card{background:#fff;border-radius:18px;padding:16px;margin-top:14px}.card p{font-size:16px;color:var(--dim)}.card button{background:#f4ebf1;width:100%;margin-top:10px}.card .go{background:var(--red)}
 .card ol{margin:8px 0 0;padding-left:22px}.sw{display:flex;align-items:center;gap:12px;margin:0;min-height:46px}.sw span{flex:1}.sw input{width:26px;height:26px;accent-color:var(--red)}

@@ -1,6 +1,7 @@
 // Rak Belanja v1.1.3 - membuat aplikasi bisa dibuka tanpa internet
-// HP hanya menerima pembaruan kalau VERSI atau UJI di sini berubah. File baru harus ditambahkan ke BERKAS.
-const VERSI = '1.1.3', UJI = 0, AWALAN = 'rak-belanja-', NAMA = AWALAN + VERSI + (UJI ? '-uji' + UJI : '');
+// HP hanya menerima pembaruan kalau VERSI, UJI, atau RAKIT di sini berubah.
+// RAKIT dinaikkan kalau isinya berubah tetapi nomor versi yang terlihat tetap; kembali ke 1 saat VERSI naik. File baru harus ditambahkan ke BERKAS.
+const VERSI = '1.1.3', UJI = 0, RAKIT = 2, AWALAN = 'rak-belanja-', NAMA = AWALAN + VERSI + (UJI ? '-uji' + UJI : '') + (RAKIT > 1 ? '-r' + RAKIT : '');
 const BERKAS = [
   './', 'app.css', 'app.js', 'katalog.js', 'awal2d.js', 'simpan.js', 'hitung.js', 'gerak.js',
   'manifest.webmanifest', 'font/fredoka.woff2', 'merek/ikon-192.png', 'merek/logo-vrata-coklat.svg', 'ikon/alattulis.webp',

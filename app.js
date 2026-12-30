@@ -36,7 +36,7 @@ function bersih(o) {
   const toko = Array.isArray(o.toko) && o.toko.length ? o.toko.slice(0, 9).map(n => str(n, 24)) : [''];
   const seen = new Set();
   const items = Array.isArray(o.items) ? o.items.filter(i => i && /^[a-z0-9]{1,24}$/i.test(i.id) && str(i.n, 40).trim() && !seen.has(i.id) && seen.add(i.id)).slice(0, 600).map(i => ({
-    id: i.id, n: str(i.n, 40), rm: adaR(i.rm) ? i.rm : 'dapur', own: mem.some(m => m.id === i.own) ? i.own : 'K', w: i.w ? 1 : 0, p: nil(i.p), q: jml(i.q ?? 1) || 1,
+    id: i.id, n: str(i.n, 40), b: str(i.b, 30).trim(), rm: adaR(i.rm) ? i.rm : 'dapur', own: mem.some(m => m.id === i.own) ? i.own : 'K', w: i.w ? 1 : 0, p: nil(i.p), q: jml(i.q ?? 1) || 1,
     u: SATUAN.includes(i.u) ? i.u : i.p ? 'pcs' : UKURAN[i.id] || 'pcs', // data lama yang sudah berharga tetap dihitung per pcs
     ic: IKSET.has(i.ic) ? i.ic : 'lain', need: !!i.need, later: !!i.later, done: Number.isFinite(i.done) ? i.done : 0, t: Math.min(ang(i.t), toko.length - 1), last: nil(i.last), del: !!i.del, hid: !!i.hid
   })) : null;
@@ -57,6 +57,7 @@ const live = () => (s.items || []).filter(i => !i.del && !i.hid), need = () => l
 const tot = i => Math.round(i.p * i.q), setTot = (i, t) => { i.p = t / i.q; };
 const ruang = () => [...Object.entries(ROOMS).map(([id, [n, c]]) => ({ id, n, c })), ...s.kat];
 const sum = l => l.reduce((a, i) => a + tot(i), 0), noP = l => l.filter(i => !i.p).length, qt = i => i.u === 'pcs' ? (i.q === 1 ? '' : ' ×' + ang3(i.q)) : ` ${ang3(i.q)} ${i.u}`;
+const mrk = i => i.b ? `<small class="mr">${esc(i.b)}</small>` : '';
 const diff = i => { const d = i.last && i.p ? Math.round(i.p - i.last) : 0; return d ? (d > 0 ? 'naik ' : 'turun ') + rp(d) + (i.u === 'pcs' && i.q === 1 ? '' : ' per ' + i.u) : ''; };
 const langkah = u => u === 'liter' || u === 'kg' ? .5 : u === 'ml' || u === 'gram' ? 100 : 1;
 function who(w) {
@@ -70,7 +71,7 @@ function fill() {
   s.items = CAT.map(([id, n, rm, r, w]) => {
     const o = old.find(x => x.id === id), m = s.mem.find(x => x.r === r), own = r === 'K' ? 'K' : m?.id;
     if (o) return { ...o, own: ada(o.own) ? o.own : own || 'K', hid: r !== 'K' && !m && !ada(o.own) };
-    return own ? { id, n, rm, own, w, p: 0, q: 1, u: UKURAN[id] || 'pcs', ic: id, need: false, later: false, done: 0, t: 0, last: 0, del: false, hid: false } : null;
+    return own ? { id, n, b: '', rm, own, w, p: 0, q: 1, u: UKURAN[id] || 'pcs', ic: id, need: false, later: false, done: 0, t: 0, last: 0, del: false, hid: false } : null;
   }).filter(Boolean).concat(old.filter(o => !CAT.some(c => c[0] === o.id)).map(o => ada(o.own) ? o : { ...o, own: 'K' }));
 }
 // Satu kali belanja bisa di beberapa toko. s.toko berisi nama tokonya, dan i.t menunjuk toko tempat barang dibeli.
@@ -121,16 +122,16 @@ const V = {
       : `<button class="it" id="new" data-a="new" aria-label="Tambah barang lain">${sp('lain')}</button>`).join('')}</div><div class="sh pl">${r.map(i => {
         if (!i) return '<button class="lb" data-a="new">+ Barang lain</button>';
         const w = who(i.own);
-        return `<button class="lb ${i.need ? 'need' : ''}" id="l-${i.id}" data-a="edit" data-v="${i.id}" aria-label="Ubah ${esc(i.n)}">${esc(i.n)}${qt(i)}<small><i class="dot" style="background:${w.c}"></i>${esc(w.n)}</small></button>`;
+        return `<button class="lb ${i.need ? 'need' : ''}" id="l-${i.id}" data-a="edit" data-v="${i.id}" aria-label="Ubah ${esc(i.n)}">${esc(i.n)}${qt(i)}${mrk(i)}<small><i class="dot" style="background:${w.c}"></i>${esc(w.n)}</small></button>`;
       }).join('')}</div></div>`).join('')}${s.kat.some(k => k.id === s.room) ? '<div style="padding:4px 18px 20px"><button style="width:100%" data-a="kubah">Ubah kategori ini</button></div>' : ''}</div>
 <div class="foot"><button class="go" data-a="step" data-v="atur">${n ? `Atur ${n} barang` : 'Belum ada yang habis'}</button></div>`;
   },
 
   atur: () => {
     const l = need(); if (!l.length) return kosong('Belum ada daftar', 'Tandai dulu barang yang habis di Cek.');
-    const row = i => `<div class="r"><button class="rb" id="a-${i.id}" data-a="later" data-v="${i.id}" aria-pressed="${i.later}">${sp(i.ic)}<span><mark>${esc(i.n)}${qt(i)}</mark>${diff(i) ? `<small>${diff(i)}</small>` : ''}</span></button>${i.later ? '<em>Tunda</em>' : `<div class="hk"><button class="pr ${i.p ? '' : 'no'}" id="q-${i.id}" data-a="edit" data-v="${i.id}" aria-label="Harga ${esc(i.n)}">${i.p ? rp(tot(i)) : 'Isi harga'}</button><div class="qk"><button id="k-${i.id}" data-a="kurang" data-v="${i.id}" aria-label="Kurangi ${esc(i.n)}" ${i.q <= langkah(i.u) ? 'disabled' : ''}>−</button><button id="b-${i.id}" data-a="tambah" data-v="${i.id}" aria-label="Tambah ${esc(i.n)}">+</button></div></div>`}</div>`;
+    const row = i => `<div class="r"><button class="rb" id="a-${i.id}" data-a="later" data-v="${i.id}" aria-pressed="${i.later}">${sp(i.ic)}<span><mark>${esc(i.n)}${qt(i)}</mark>${mrk(i)}${diff(i) ? `<small>${diff(i)}</small>` : ''}</span></button>${i.later ? '<em>Tunda</em>' : `<div class="hk"><button class="pr ${i.p ? '' : 'no'}" id="q-${i.id}" data-a="edit" data-v="${i.id}" aria-label="Harga ${esc(i.n)}">${i.p ? rp(tot(i)) : 'Isi harga'}</button><div class="qk"><button id="k-${i.id}" data-a="kurang" data-v="${i.id}" aria-label="Kurangi ${esc(i.n)}" ${i.q <= langkah(i.u) ? 'disabled' : ''}>−</button><button id="b-${i.id}" data-a="tambah" data-v="${i.id}" aria-label="Tambah ${esc(i.n)}">+</button></div></div>`}</div>`;
     const vd = verd(), g = ['K', ...s.mem.map(m => m.id)].map(w => [w, sum(buy().filter(i => i.own === w))]).filter(x => x[1]), mx = Math.max(1, ...g.map(x => x[1]));
-    const kirimL = buy().filter(i => !i.done), msg = 'Daftar belanja:\n' + kirimL.map(i => '- ' + i.n + qt(i)).join('\n');
+    const kirimL = buy().filter(i => !i.done), msg = 'Daftar belanja:\n' + kirimL.map(i => '- ' + i.n + qt(i) + (i.b ? ` (${i.b})` : '')).join('\n');
     return `<div class="scr pad"><h1>Beli atau tunda?</h1><p>Ketuk barang yang bisa ditunda. Isi harga yang kamu ingat saja.</p>
 <div class="struk" ${spin === 'x' ? 'style="animation:none"' : ''}>${[[1, 'Wajib'], [0, 'Bisa ditunda']].map(([k, h]) => { const x = l.filter(i => i.w === k); return x.length ? `<h2>${h}</h2>${x.map(row).join('')}` : ''; }).join('')}
 <div class="tot"><div><label for="bg">Anggaran</label><input id="bg" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="Rp" value="${s.budget ? id3(s.budget) : ''}"></div><div style="margin-top:6px"><span>Perkiraan</span><b id="pk" data-n="${sum(buy())}">${rp(sum(buy()))}</b></div></div>
@@ -144,7 +145,7 @@ ${kirimL.length ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(
     const l = buy(), k = kini(), dn = l.filter(i => i.done && i.t === k), dulu = l.filter(i => i.done && i.t < k), sisa = l.filter(i => !i.done), left = sisa.length;
     if (!need().length) return kosong('Belum ada daftar', 'Tandai dulu barang yang habis di Cek.');
     if (!l.length) return kosong('Semua ditunda', 'Tidak ada yang perlu dibeli sekarang.');
-    const baris = i => `<div class="cr${drop === i.id ? ' br' : ''}"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11" pathLength="1"/></svg><span><u>${esc(i.n)}${qt(i)}</u></span>${i.done ? '' : sp(i.ic)}</button>${i.done ? pin(i) : ''}</div>`;
+    const baris = i => `<div class="cr${drop === i.id ? ' br' : ''}"><button class="ck" role="checkbox" id="c-${i.id}" data-a="done" data-v="${i.id}" aria-checked="${!!i.done}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5 9-11" pathLength="1"/></svg><span><u>${esc(i.n)}${qt(i)}</u>${mrk(i)}</span>${i.done ? '' : sp(i.ic)}</button>${i.done ? pin(i) : ''}</div>`;
     const angg = s.budget ? ' dari anggaran ' + rp(s.budget) : '';
     const semua = l.length, dapat = semua - left, n = (id, v) => `<span id="${id}" data-n="${v}">${rp(v)}</span>`;
     return `<div class="tkh"><div class="ats"><div class="mk" aria-hidden="true"><img src="ikon/keranjang-belakang.webp" alt=""><img src="ikon/keranjang-depan.webp" alt=""></div><h1>${left ? left + ' barang lagi' : 'Semua sudah masuk!'}</h1><button id="hk" data-a="kalk" aria-label="Kalkulator">${KAL}<span>Kalkulator</span></button><p>${dulu.length ? `${esc(namaT(k))}: ${n('hs', sum(dn))}<br>Semua toko: ${n('ha', sum(dn) + sum(dulu))}${angg}` : `${n('hs', sum(dn))}${angg || ' di keranjang'}`}</p></div>
@@ -157,7 +158,7 @@ ${dn.length || dulu.length ? `<div class="foot"><button class="go" id="us" data-
   harga: () => {
     const l = buy().filter(i => i.done), g = bagi(l), banyak = g.length > 1; if (!l.length) return V.toko();
     return `<div class="scr pad"><h1>Isi harga dari struk</h1><p>Ketik total yang dibayar untuk tiap barang. Yang tidak tahu boleh dilewati, dan bulan depan harga ini muncul otomatis.</p>
-<div class="struk" style="padding-top:8px">${g.map(([t, x]) => `${banyak ? `<div class="nt"><input id="nt-${t}" data-t="${t}" value="${esc(s.toko[t])}" placeholder="Toko ${t + 1}" aria-label="Nama toko ${t + 1}" maxlength="24" autocomplete="off"><b id="st-${t}" data-n="${sum(x)}">${rp(sum(x))}</b></div>` : ''}${x.map(i => `<div class="r">${sp(i.ic)}<span>${esc(i.n)}${qt(i)}<small id="d-${i.id}">${diff(i)}</small></span>${pin(i)}</div>`).join('')}`).join('')}<div class="tot"><div><span>Total ${banyak ? 'semua toko' : 'belanja'}</span><b id="ha" data-n="${sum(l)}">${rp(sum(l))}</b></div></div><div style="height:18px"></div></div><div class="zig"></div></div>
+<div class="struk" style="padding-top:8px">${g.map(([t, x]) => `${banyak ? `<div class="nt"><input id="nt-${t}" data-t="${t}" value="${esc(s.toko[t])}" placeholder="Toko ${t + 1}" aria-label="Nama toko ${t + 1}" maxlength="24" autocomplete="off"><b id="st-${t}" data-n="${sum(x)}">${rp(sum(x))}</b></div>` : ''}${x.map(i => `<div class="r">${sp(i.ic)}<span>${esc(i.n)}${qt(i)}${mrk(i)}<small id="d-${i.id}">${diff(i)}</small></span>${pin(i)}</div>`).join('')}`).join('')}<div class="tot"><div><span>Total ${banyak ? 'semua toko' : 'belanja'}</span><b id="ha" data-n="${sum(l)}">${rp(sum(l))}</b></div></div><div style="height:18px"></div></div><div class="zig"></div></div>
 <div class="foot"><button class="go" data-a="fin">Simpan, mulai bulan baru</button></div>`;
   },
 
@@ -251,9 +252,9 @@ $('dp').oninput = () => { ubahH = true; perSat(); };
 $('dp').onchange = () => { const p = num($('dp').value); $('dp').value = p ? id3(p) : ''; };
 $('du').onchange = () => { ubahH = true; perSat(); };
 function dlg(id) {
-  ed = id; const i = (id && brg(id)) || { n: '', own: 'K', p: 0, q: 1, u: 'pcs', w: 1, rm: s.room };
+  ed = id; const i = (id && brg(id)) || { n: '', b: '', own: 'K', p: 0, q: 1, u: 'pcs', w: 1, rm: s.room };
   if (!$('ik').children.length) $('ik').innerHTML = IK.map(k => `<button type="button" role="radio" data-i="${k[0]}" aria-label="${esc(k[1])}">${sp(k[0])}</button>`).join('');
-  $('dt').textContent = id ? 'Ubah barang' : 'Barang lain'; $('dx').hidden = !id; $('dn').value = i.n; hs = i.p; ubahH = false; $('dp').value = i.p ? id3(tot(i)) : ''; $('dq').value = ang3(i.q).replace(/\./g, '');
+  $('dt').textContent = id ? 'Ubah barang' : 'Barang lain'; $('dx').hidden = !id; $('dn').value = i.n; $('dm').value = i.b || ''; hs = i.p; ubahH = false; $('dp').value = i.p ? id3(tot(i)) : ''; $('dq').value = ang3(i.q).replace(/\./g, '');
   $('du').innerHTML = SATUAN.map(u => `<option>${u}</option>`).join(''); $('du').value = i.u; $('dk').innerHTML = ruang().map(k => `<option value="${k.id}">${esc(k.n)}</option>`).join(''); $('dk').value = i.rm; perSat(); $('dr').value = i.w;
   $('dw').innerHTML = ['K', ...s.mem.map(m => m.id)].map(w => `<option value="${w}">${esc(who(w).n)}</option>`).join(''); $('dw').value = i.own;
   ic = i.ic || 'lain'; picked = !!id; $('dg').showModal(); $('dg').scrollTop = 0; mark(true);
@@ -262,8 +263,9 @@ $('dc').onclick = () => $('dg').close();
 $('dx').onclick = () => { const i = brg(ed); i.del = true; $('dg').close(); draw(); bar(i.n + ' dihapus.', 'Urungkan', () => { const b = brg(i.id); if (b) b.del = false; draw(); }); bt = setTimeout(() => { $('bar').hidden = true; }, 8000); };
 $('fm').onsubmit = e => {
   e.preventDefault(); const n = $('dn').value.trim(); if (!n) return;
-  const q = jml($('dq').value) || 1, v = { n, ic, own: $('dw').value, rm: $('dk').value, q, u: $('du').value, w: +$('dr').value, p: num($('dp').value) / q };
-  if (ed) { const i = brg(ed); if (!ubahH && hs && v.p) v.p = hs; if (i.u !== v.u) i.last = 0; Object.assign(i, v); }
+  const q = jml($('dq').value) || 1, v = { n, b: $('dm').value.trim(), ic, own: $('dw').value, rm: $('dk').value, q, u: $('du').value, w: +$('dr').value, p: num($('dp').value) / q };
+  if (ed) { const i = brg(ed); if (!ubahH && hs && v.p) v.p = hs; if (i.u !== v.u || (i.b && i.b !== v.b)) i.last = 0; // satuan atau merek berganti, harga lamanya tidak sebanding
+    Object.assign(i, v); }
   else s.items.push({ id: 'u' + Date.now().toString(36), need: true, later: false, done: 0, t: 0, last: 0, del: false, hid: false, ...v });
   $('dg').close(); draw();
 };
